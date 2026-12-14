@@ -6,7 +6,7 @@ SourceCode: https://github.com/volmir/personal_finance
 IssueTracker: https://github.com/volmir/personal_finance/issues
 Changelog: https://github.com/volmir/personal_finance/releases
 
-AutoName: Personal finance and FIRE
+AutoName: Finance & FIRE
 
 RepoType: git
 Repo: https://github.com/volmir/personal_finance.git
@@ -37,7 +37,14 @@ Builds:
     gradle:
       - yes
 
+  - versionName: '1.0.4'
+    versionCode: 5
+    commit: 76b4682dfce0621c8c4e1b263d2e07ec12122553
+    subdir: app
+    gradle:
+      - yes
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '1.0.2'
-CurrentVersionCode: 3
+CurrentVersion: '1.0.4'
+CurrentVersionCode: 5

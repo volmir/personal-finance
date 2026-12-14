@@ -5,7 +5,7 @@ Personal Finance & FIRE Audit — offline Android app (Kotlin, Jetpack Compose, 
 ## 0. Working rules
 
 - Reply to the user in **Russian**, briefly. Code identifiers and commit messages stay in English.
-- Current phase: **release hardening; `1.0.3` / `4` is in preparation, `1.0.2` / `3` remains the published release**. Fix defects and logical inconsistencies only. **No new features, no behavior changes beyond the fix, no refactors that are not needed for the fix.** If a fix would change a user-visible number, say so before applying it. Узкие исключения: согласованная очередь FA-01–FA-11 может менять правила оценки ровно в пределах `docs/financial-assessment-methodology.md`, а очередь FIRE-M01–M09 — модель FIRE ровно в пределах `docs/fire-model-methodology.md`. Это согласованные функциональные изменения в рамках подготовки, а не выпуск версии. Численные результаты FIRE закономерно изменятся при реализации новой модели.
+- Current phase: **release hardening; `1.0.4` / `5` is published on GitHub**. Fix defects and logical inconsistencies only. **No new features, no behavior changes beyond the fix, no refactors that are not needed for the fix.** If a fix would change a user-visible number, say so before applying it. Согласованные очереди FA-01–FA-11 и FIRE-M01–M09 реализованы в пределах методик `docs/financial-assessment-methodology.md` и `docs/fire-model-methodology.md` и вошли в `1.0.4`.
 - Minimal diffs: do not reformat, rename, or reorder untouched code. One logical change per commit.
 - Never silently edit a test expectation to make a test pass. If an expectation must change, state which value changed, by how much, and why.
 - Every bug fix ships with a regression test (boundary values for formulas).
@@ -31,8 +31,8 @@ Personal Finance & FIRE Audit — offline Android app (Kotlin, Jetpack Compose, 
 |---|---|
 | applicationId | `io.github.volmir.personalfinance` (**never change**: it is the app identity for updates and F-Droid) |
 | namespace / package | `com.example` (keep until after 1.0; renaming is a repo-wide refactor with no user benefit) |
-| Version | `versionName 1.0.3`, `versionCode 4` (`app/build.gradle.kts`), in preparation; published release is `1.0.2` / `3` |
-| Release tag | Published `v1.0.2`, commit `293849bcb33355ef68df9da68e09892fe2262529`; never delete or move published tags |
+| Version | `versionName 1.0.4`, `versionCode 5` (`app/build.gradle.kts`), published on GitHub |
+| Release tag | Published `v1.0.4`, commit `76b4682dfce0621c8c4e1b263d2e07ec12122553`; never delete or move published tags |
 | SDK | minSdk 24, targetSdk 36, compileSdk 36.1 (`release(36) { minorApiLevel = 1 }`) |
 | Toolchain | JDK 17 supported (former CI); JDK 21 verified locally. AGP 9.1.1, Kotlin 2.2.10, Compose BOM 2024.09.01, core library desugaring 2.1.5 |
 | Dependencies | all in `gradle/libs.versions.toml`; FLOSS only |
@@ -47,7 +47,7 @@ Personal Finance & FIRE Audit — offline Android app (Kotlin, Jetpack Compose, 
 - Fidelity benchmark compares liquid + financial assets minus debts not covered by property: `max(0, liabilities - property)`. Multiplier interpolation between benchmark ages stays; 0.5x up to age 25.
 - FIRE rules, including its distinct starting position, tax estimate, scenarios, dynamics, search contract and trajectory, are specified in [the FIRE model methodology](docs/fire-model-methodology.md). FIRE is not required to equal Fidelity; Fidelity retains its existing formula.
 - Net worth status rule (`>= 70% of positive assets` is positive, matching debt `<= 30%`) lives in `FinancialMetricEvaluator` and is used on Input, Metrics and Audit.
-- Комплексная оценка в рабочей 1.0.3 использует девять показателей: восемь с весами в четырёх группах и реальную доходность как отдельный параметр прогноза. Доступность, нормализация, покрытие, cap, статусы и три экспорта закреплены в [методике финансовой оценки](docs/financial-assessment-methodology.md). Опубликованная v1.0.2 использует прежнюю методику. В FA-* не менять остальные frozen decisions из этого раздела.
+- Комплексная оценка в 1.0.4 использует девять показателей: восемь с весами в четырёх группах и реальную доходность как отдельный параметр прогноза. Доступность, нормализация, покрытие, cap, статусы и три экспорта закреплены в [методике финансовой оценки](docs/financial-assessment-methodology.md). Опубликованные v1.0.2 и v1.0.3 используют прежнюю методику. В FA-* не менять остальные frozen decisions из этого раздела.
 - По EXP-11 итог комплексной оценки доступен при покрытии от 75% включительно. Причины недоступности проверяются в порядке `ALL_ZERO_INPUT`, `NO_AVAILABLE_GROUPS`, `INSUFFICIENT_COVERAGE`. Порог задан продуктовым решением без научной валидации. Сравнение неполного итога с полным условно.
 - Yen (¥) amounts are shown and entered as whole numbers.
 - Simulation badge in the FIRE hero card sits to the right of "До пенсии осталось", only while simulating.
@@ -201,14 +201,14 @@ Order for multi-step plans: numeric foundation (rounding, score) → status/text
 
 ## 9. Known open defects (remove a line when fixed)
 
-Verification of the published release is recorded in `docs/release-readiness-1.0.2.md`; preparation checks and remaining publication steps for the working version are in `docs/release-prep-1.0.3.md`. The former total-score rounding defect is covered by `FinancialAssessmentAggregationTest` boundary regressions.
+Verification of the published release is recorded in `docs/release-readiness-1.0.4.md`. The former total-score rounding defect is covered by `FinancialAssessmentAggregationTest` boundary regressions.
 
 ## 10. Release and F-Droid
 
 - Before tagging a future release: tests green, `lintRelease` without errors, two unsigned release builds byte-identical, store screenshots refreshed after text changes unless the owner explicitly approves reuse, release commit pushed, explicit author confirmation received. The owner intentionally removed the release workflow; do not restore it. Run checks and sign manually with the existing release key; verify the published signed APK and run available API 24 and 36 emulators after publication.
-- For `1.0.3`, the owner plans further minor UI edits, deferred the final release build, and explicitly approved reusing the current screenshots. Do not rebuild release APKs or regenerate screenshots as part of this preparation; final publication checks belong to a later release task.
-- `metadata/io.github.volmir.personalfinance.yml` preserves published `v1.0` and `v1.0.1` and adds `v1.0.2` with its full tag commit hash. Future builds are added separately after publication and artifact verification. compileSdk 36.1 is verified in the local official F-Droid container; production F-Droid verification remains pending.
-- F-Droid normally requires 3 months of active development (threshold ~2027-01-10). At the author's explicit request, early MR [!56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526) was opened on 2026-11-09 with the unmet criterion disclosed; no policy exception has been approved. Continue that MR rather than opening a duplicate. Its recipe was updated to `1.0.2` on 2026-11-18 and pipeline 3083348788 is green.
+- `v1.0.4` uses the 30 screenshots generated and reviewed during EXP-10. Release checks are recorded alongside the source and artifact hashes.
+- `metadata/io.github.volmir.personalfinance.yml` keeps verified historical builds and tracks the latest verified release by full commit hash. Add future builds after publication and artifact verification.
+- F-Droid normally requires 3 months of active development (threshold ~2027-01-10). Early MR [!56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526) was closed by a maintainer on 2026-11-23 pending eligibility. Use its existing source branch for updates and preserve the maintainer's decision on reopening.
 - Release publication is manual; `.github/workflows/build-and-release.yml` was intentionally removed by the owner. Never create or push release tags unless the user asks. Never delete or move a published tag.
 - Release signing uses `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, `KEY_ALIAS`. Keep keystores, passwords, tokens and `local.properties` out of Git. Preserve the signing key.
 - `FDROID_SETUP.md` has the reproducibility procedure.

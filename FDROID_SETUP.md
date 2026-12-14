@@ -6,13 +6,45 @@
 
 Рабочая копия приложения находится в `/var/www/personal_finance`, копия `fdroiddata` — в `$HOME/src/fdroiddata-personal-finance`. Переменные окружения без секретов хранятся в `$HOME/src/personal-finance-fdroid.env`. Ветка `submit-personal-finance-1.0.1` форка `volmir561/fdroiddata` связана с [MR !56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526). Мейнтейнер закрыл MR 23.11.2026 и предложил открыть его после достижения трёх месяцев активной разработки. Ориентир — 10.01.2027 при продолжении разработки. Ветку можно обновлять до повторного открытия.
 
+Хеши и результаты проверок выпуска `v1.0.4` находятся в [отчёте о выпуске](docs/release-readiness-1.0.4.md).
+
 1. Увеличить `versionName` и `versionCode` в `app/build.gradle.kts` и `.fdroid.yml`. Добавить `changelogs/<versionCode>.txt` во всех шести локалях и заметки к релизу. Включить актуальные магазинные материалы в релизный коммит.
 2. На релизном коммите прогнать JVM/Robolectric и `lintRelease`. Собрать unsigned APK дважды из одного коммита с теми же JDK и SDK, без переменных подписи. Использовать полноценную копию репозитория с каталогом `.git` для корректной записи SHA в APK. Сравнить APK через `cmp`.
-3. Подписать проверенный APK прежним ключом и сверить сертификат SHA-256 `d67a62a233c26662269925955c653464820bf121e155ca827359c3b99d9b6609`. Подготовить `PersonalFinance-v<versionName>.apk`, `SHA256SUMS.txt` и `SIGNING_CERTIFICATE.txt`. Сохранить артефакты и отчёты в локальном `build/releases/<versionName>/`, а ключ — отдельно от репозитория.
+3. Подписать проверенный APK прежним ключом через `apksigner` из Build Tools 36.0.0. Использовать `--alignment-preserved true`, включить v2 и v3, отключить v1 и v4. Сверить сертификат SHA-256 `d67a62a233c26662269925955c653464820bf121e155ca827359c3b99d9b6609` и выполнить `apksigcopier compare --unsigned`. Подготовить `PersonalFinance-v<versionName>.apk`, `SHA256SUMS.txt` и `SIGNING_CERTIFICATE.txt`. Сохранить артефакты и отчёты в локальном `build/releases/<versionName>/`.
 4. Отправить релизный коммит, создать подписанный тег на этот SHA и отправить его. Создать GitHub Release из соответствующих заметок и трёх файлов. Снова скачать файлы с GitHub, проверить сумму, сертификат, версию и флаги APK. Проверить установку и холодный запуск на доступных эмуляторах API 24 и 36.
-5. Проверить действительную ветку MR через GitLab API. В её рецепте `metadata/io.github.volmir.personalfinance.yml` сохранить проверенные записи и добавить новый `Builds` с полным SHA опубликованного тега, `subdir: app` и `gradle: [yes]`. Обновить `CurrentVersion`, `CurrentVersionCode` и сверить `AutoName` с Android label. После проверки перенести запись также в локальный рецепт приложения.
+5. Проверить действительную ветку MR через GitLab API. Рецепт первичного включения в `!56526` содержит одну актуальную запись `Builds`. Заменить её на запись с полным SHA опубликованного тега, `subdir: app` и `gradle: [yes]`. Обновить `CurrentVersion`, `CurrentVersionCode` и сверить `AutoName` с Android label. После проверки добавить запись в локальный рецепт приложения с сохранением прежних записей.
 6. Выполнить `fdroid rewritemeta`, `fdroid lint` и `fdroid build` для нового `versionCode`. Проверить сравнение `Binaries` с опубликованным APK. Использовать отдельный каталог сборки с действующим `config` из `fdroiddata` и локальным `config.yml`, чтобы проверка не меняла отслеживаемую конфигурацию форка. Текущий официальный образ указан в задании сборки `.gitlab-ci.yml` в `fdroiddata`. Если прежний digest недоступен, проверить текущий образ и записать его точный digest в отчёт.
-7. Отправить в форк только коммит с рецептом и обновить описание существующего MR ссылками на релиз и проверки. Сохранить локально итоговый YAML, исходный и обновлённый текст MR, SHA ветки и результат GitLab CI, если pipeline запустился. Секреты остаются в keyring и защищённом окружении подписи.
+7. Отправить в форк только коммит с рецептом и обновить описание существующего MR ссылками на релиз и проверки. Сохранить локально итоговый YAML, исходный и обновлённый текст MR, SHA ветки и результат GitLab CI, если pipeline запустился.
+
+Ключ владельца находится в `$HOME/.local/share/personal-finance-signing/release.p12`, alias `upload`. Постоянно хранить пароль в менеджере паролей. Для разовой подписи можно записать его скрытым запросом `systemd-ask-password` в `release.pass` рядом с ключом, с правами `0600`, и передать путь через `apksigner --ks-pass file:<путь>`. После подписи владелец может удалить временный файл. Секреты подписи и авторизация GitLab хранятся вне репозиториев и отчётов.
+
+Проверка рецепта `1.0.4` в официальном контейнере. Для следующего релиза указать его версию и `versionCode` и подготовить рецепт на локальной ветке MR. `PF_FDROID_SDK` указывает на установленный Android SDK с платформой `android-36.1` и Build Tools 36.0.0.
+
+```bash
+source "$HOME/src/personal-finance-fdroid.env"
+pf_version=1.0.4
+pf_code=5
+pf_app=io.github.volmir.personalfinance
+pf_check="$PF_FDROID_CACHE/release-$pf_version"
+mkdir -p "$pf_check/metadata" "$PF_FDROID_CACHE/gradle"
+cp -a "$PF_FDROID_DATA/config" "$pf_check/"
+cp "$PF_FDROID_DATA/metadata/$pf_app.yml" "$pf_check/metadata/"
+printf '%s\n' 'sdk_path: /opt/android-sdk' 'java_paths:' \
+  '  21: /usr/lib/jvm/java-21-openjdk-amd64' > "$pf_check/config.yml"
+docker run --rm --user vagrant --entrypoint /bin/bash \
+  -e GRADLE_USER_HOME=/gradle-cache -e JDK_JAVA_OPTIONS=-XX:ActiveProcessorCount=4 \
+  -v "$pf_check:/build" -v "$PF_FDROID_CACHE/gradle:/gradle-cache" \
+  -v "$PF_FDROID_SERVER:/home/vagrant/fdroidserver:ro" \
+  -v "$(realpath "$PF_FDROID_SDK"):/opt/android-sdk:ro" \
+  "$PF_FDROID_IMAGE" -lc '
+    export PATH="/home/vagrant/fdroidserver:$PATH" PYTHONPATH=/home/vagrant/fdroidserver
+    export ANDROID_HOME=/opt/android-sdk ANDROID_SDK_ROOT=/opt/android-sdk
+    cd /build && fdroid rewritemeta "$1" && fdroid lint "$1" && fdroid build --verbose "$1:$2"
+  ' bash "$pf_app" "$pf_code"
+cmp "$pf_check/metadata/$pf_app.yml" "$PF_FDROID_DATA/metadata/$pf_app.yml"
+```
+
+На повторном запуске F-Droid может использовать существующий `unsigned/<appId>_<versionCode>.apk`. Для независимой пересборки взять свежий каталог проверки.
 
 ```bash
 source "$HOME/src/personal-finance-fdroid.env"
