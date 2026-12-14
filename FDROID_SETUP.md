@@ -1,10 +1,34 @@
 # Публикация Personal Finance & FIRE Audit в F-Droid
 
-Актуализировано 24 ноября 2026 года. Команды рассчитаны на Bash в Ubuntu. Приложение уже распространяется через [GitHub Releases](https://github.com/volmir/personal_finance/releases).
+Команды рассчитаны на Bash в Ubuntu. Подписанные APK распространяются через [GitHub Releases](https://github.com/volmir/personal_finance/releases).
+
+## Обновление существующего MR F-Droid
+
+Рабочая копия приложения находится в `/var/www/personal_finance`, копия `fdroiddata` — в `$HOME/src/fdroiddata-personal-finance`. Переменные окружения без секретов хранятся в `$HOME/src/personal-finance-fdroid.env`. Ветка `submit-personal-finance-1.0.1` форка `volmir561/fdroiddata` связана с [MR !56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526). Мейнтейнер закрыл MR 23.11.2026 и предложил открыть его после достижения трёх месяцев активной разработки. Ориентир — 10.01.2027 при продолжении разработки. Ветку можно обновлять до повторного открытия.
+
+1. Увеличить `versionName` и `versionCode` в `app/build.gradle.kts` и `.fdroid.yml`. Добавить `changelogs/<versionCode>.txt` во всех шести локалях и заметки к релизу. Включить актуальные магазинные материалы в релизный коммит.
+2. На релизном коммите прогнать JVM/Robolectric и `lintRelease`. Собрать unsigned APK дважды из одного коммита с теми же JDK и SDK, без переменных подписи. Использовать полноценную копию репозитория с каталогом `.git` для корректной записи SHA в APK. Сравнить APK через `cmp`.
+3. Подписать проверенный APK прежним ключом и сверить сертификат SHA-256 `d67a62a233c26662269925955c653464820bf121e155ca827359c3b99d9b6609`. Подготовить `PersonalFinance-v<versionName>.apk`, `SHA256SUMS.txt` и `SIGNING_CERTIFICATE.txt`. Сохранить артефакты и отчёты в локальном `build/releases/<versionName>/`, а ключ — отдельно от репозитория.
+4. Отправить релизный коммит, создать подписанный тег на этот SHA и отправить его. Создать GitHub Release из соответствующих заметок и трёх файлов. Снова скачать файлы с GitHub, проверить сумму, сертификат, версию и флаги APK. Проверить установку и холодный запуск на доступных эмуляторах API 24 и 36.
+5. Проверить действительную ветку MR через GitLab API. В её рецепте `metadata/io.github.volmir.personalfinance.yml` сохранить проверенные записи и добавить новый `Builds` с полным SHA опубликованного тега, `subdir: app` и `gradle: [yes]`. Обновить `CurrentVersion`, `CurrentVersionCode` и сверить `AutoName` с Android label. После проверки перенести запись также в локальный рецепт приложения.
+6. Выполнить `fdroid rewritemeta`, `fdroid lint` и `fdroid build` для нового `versionCode`. Проверить сравнение `Binaries` с опубликованным APK. Использовать отдельный каталог сборки с действующим `config` из `fdroiddata` и локальным `config.yml`, чтобы проверка не меняла отслеживаемую конфигурацию форка. Текущий официальный образ указан в задании сборки `.gitlab-ci.yml` в `fdroiddata`. Если прежний digest недоступен, проверить текущий образ и записать его точный digest в отчёт.
+7. Отправить в форк только коммит с рецептом и обновить описание существующего MR ссылками на релиз и проверки. Сохранить локально итоговый YAML, исходный и обновлённый текст MR, SHA ветки и результат GitLab CI, если pipeline запустился. Секреты остаются в keyring и защищённом окружении подписи.
+
+```bash
+source "$HOME/src/personal-finance-fdroid.env"
+glab api 'projects/fdroid%2Ffdroiddata/merge_requests/56526' |
+  jq '{state, source_branch, sha, head_pipeline: (.head_pipeline | {status, web_url})}'
+git -C "$PF_FDROID_DATA" status --short --branch
+git -C "$PF_FDROID_DATA" fetch origin submit-personal-finance-1.0.1
+# После проверки diff и коммита с рецептом на ветке MR:
+git -C "$PF_FDROID_DATA" push origin HEAD:refs/heads/submit-personal-finance-1.0.1
+```
+
+## Архив проверок предыдущих версий
 
 Опубликован [v1.0.2](https://github.com/volmir/personal_finance/releases/tag/v1.0.2): `versionName = "1.0.2"`, `versionCode = 3`, релизный коммит `293849bcb33355ef68df9da68e09892fe2262529`. Сумма, сертификат, версия и флаги APK проверены; пересборка из тега совпала с опубликованным APK по всем 88 записям, отличается только блок подписи. Опубликованные теги не перемещаются. Результаты: [проверки 1.0.2](docs/release-readiness-1.0.2.md).
 
-Готовится **1.0.3 / versionCode 4**: [материалы и проверки](docs/release-prep-1.0.3.md), [заметки выпуска](docs/release-notes-1.0.3.md), `changelogs/4.txt` и обновлённые описания на шести языках, 30 скриншотов. Тег и релиз не созданы. `.fdroid.yml` содержит предварительную запись `v1.0.3`; `metadata/io.github.volmir.personalfinance.yml` сохраняет опубликованную `1.0.2 / 3` до публикации и проверки нового APK. Workflow GitHub Actions удалён владельцем сознательно; проверка, подпись прежним ключом и публикация следующего релиза выполняются вручную.
+На GitHub 24.11.2026 опубликован [v1.0.3 / versionCode 4](https://github.com/volmir/personal_finance/releases/tag/v1.0.3) из коммита `f444d5f1db486be2736ef7c6c9f523e97daefa8e`. [Отчёт о подготовке](docs/release-prep-1.0.3.md) содержит также результаты более поздней разработки и сверки скриншотов EXP-10 от 06.12.2026. Состояние `main` после EXP-10 вошло в подготовку [1.0.4](docs/release-notes-1.0.4.md).
 
 Для опубликованного `versionCode = 3` заметки выпуска называются `fastlane/metadata/android/<locale>/changelogs/3.txt`, **не** `1.0.2.txt`. По правилам F-Droid changelog необязателен для сборки; если нужен один общий текст, достаточно `en-US/changelogs/3.txt` — английский служит запасной локалью. Для этого приложения предпочтительны все шесть локалей (`en-US`, `ru-RU`, `de-DE`, `fr-FR`, `it-IT`, `es-ES`), чтобы пользователи видели перевод. Каждый файл — не более **500 символов**. `1.txt` относится к `versionCode = 1`, `2.txt` — к версии 2, и они не заменяют заметки версии 3. Метаданные и новые скриншоты должны войти в релизный коммит до создания тега. [Официальный формат и правила F-Droid](https://f-droid.org/en/docs/All_About_Descriptions_Graphics_and_Screenshots/).
 

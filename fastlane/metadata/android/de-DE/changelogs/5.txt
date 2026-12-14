@@ -1,0 +1,1 @@
+Die Finanzbewertung gewichtet acht Kennzahlen. Eine Gesamtbewertung erscheint ab 75 % Abdeckung und gilt auch für das Audit und die Exporte. Die FIRE-Prognose berücksichtigt Anfangsschulden, die geschätzte Kapitalertragsteuer und kombinierte Stressszenarien. Bei Neuinstallationen zählen standardmäßig nur liquide Mittel zur Notfallreserve.

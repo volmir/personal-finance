@@ -2,7 +2,7 @@
 
 **Personal Finance & FIRE Audit** is an Android app for manually recording a monthly budget and balance sheet, calculating financial indicators, and modeling a FIRE (Financial Independence, Retire Early) scenario. It is a calculator and educational tool, with no connection to banks.
 
-This document describes the working version **1.0.3 / versionCode 4**, prepared for a future release. It is not published and has no release tag. The published version remains [v1.0.2 / versionCode 3](https://github.com/volmir/personal_finance/releases/tag/v1.0.2); its checks are recorded in [the 1.0.2 report](docs/release-readiness-1.0.2.md). Current preparation and verification limits are recorded in [the 1.0.3 checklist](docs/release-prep-1.0.3.md).
+This document describes **1.0.4 / versionCode 5**. The [release notes](docs/release-notes-1.0.4.md) summarize the assessment and FIRE model changes.
 
 ## App Screens
 
@@ -145,7 +145,7 @@ Lost income and mortgage/car payments use income after the salary-increase scena
 ## Language, Storage & Limitations
 
 - The interface supports 6 languages: English (default), Russian (for system locales `ru` and `be`), German (`de`), French (`fr`), Italian (`it`), and Spanish (`es`). The language is selected automatically from the Android system locale without additional interface controls.
-- The app runs on Android 7.0 (API 24) and later. Emulator checks at API 24 and 36 recorded in the 1.0.2 report apply to that published version; checks of the prepared 1.0.3 APK are recorded separately in its preparation checklist.
+- The app runs on Android 7.0 (API 24) and later.
 - Scroll positions, filters and disclosure states are retained when navigating between tabs. Simulator state and base inputs remain separate.
 - The app does not request the `INTERNET` permission; inputs and calculations are processed locally. Reports are shared only at the user's initiative through Android and an app of their choice.
 - The app does not connect to banks, import transactions, or download market quotes or exchange rates.
