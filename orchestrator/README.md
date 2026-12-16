@@ -123,18 +123,18 @@ bash orchestrator/run.sh --config orchestrator/opencode.config.json
 ```json
 "model_sets": {
   "opencode": {
-    "free": {
+    "beam-free": {
       "light": "opencode/beam-free",
-      "standard": "opencode/beam-free#max",
-      "heavy": "opencode/beam-free#max"
+      "standard": "opencode/beam-free#high",
+      "heavy": "opencode/beam-free#high"
     }
   }
 }
 ```
 
 ```bash
-bash orchestrator/run.sh --backend opencode --models free
-bash orchestrator/run.sh --backend opencode --models free --dry-run
+bash orchestrator/run.sh --backend opencode --models beam-free
+bash orchestrator/run.sh --backend opencode --models beam-free --dry-run
 ```
 
 Набор обязан содержать все три tier — `light`, `standard` и `heavy` — с
@@ -142,8 +142,8 @@ bash orchestrator/run.sh --backend opencode --models free --dry-run
 запуск; без флага используются модели по умолчанию. Флаг берёт набор из
 секции своего бэкенда: `--backend codex` ищет `model_sets.codex`, `--backend
 opencode` — `model_sets.opencode`. Неизвестное имя набора — ошибка со списком
-доступных наборов этого бэкенда. В текущем `config.json` описан только
-`opencode.free`; для Codex наборы не заданы — добавьте `model_sets.codex`,
+доступных наборов этого бэкенда. В текущем `config.json` описаны
+наборы OpenCode `beam-free`, `big-pickle` и `deepseek-v4.1-flash-free`; для Codex наборы не заданы — добавьте `model_sets.codex`,
 если нужен отдельный набор.
 
 Незавершённая задача продолжается с моделями, сохранёнными в контрольной
@@ -155,7 +155,7 @@ opencode` — `model_sets.opencode`. Неизвестное имя набора 
 
 Оркестратор настраивает модели CLI-агентов. Провайдер, модель и кэш
 инструментов подготовки данных задаются явно в командах задачи или
-в окружении запуска по [инструкции конвейера](../docs/DATA_PIPELINE_V2.md).
+в окружении запуска.
 Агенты наследуют окружение запуска без подстановок со стороны оркестратора.
 
 ### Подготовить права агента
@@ -225,7 +225,7 @@ bash orchestrator/run.sh --push             # явно включить push п�
 bash orchestrator/run.sh --no-push          # явно отключить push на этот запуск
 bash orchestrator/run.sh --check full       # полный прогон вручную, не gate по умолчанию
 bash orchestrator/run.sh --help             # справка по очереди и проверкам
-bash orchestrator/run.sh --backend opencode --models free   # бесплатный набор моделей OpenCode
+bash orchestrator/run.sh --backend opencode --models beam-free   # бесплатный набор моделей OpenCode
 ```
 
 `--only`, `--from` и `--mark-done` взаимоисключающие; неизвестный ID — ошибка.

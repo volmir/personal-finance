@@ -1,5 +1,7 @@
 # Personal Finance & FIRE Audit 1.0.3
 
+> **Historical draft.** This file includes work published in [v1.0.4](release-notes-1.0.4.md). The draft status and feature list below do not describe the published v1.0.3 tag.
+
 Draft for future manual publication. The final release build and the manual device check are pending. Version: `1.0.3`, versionCode: `4`. Changes since `v1.0.2`.
 
 ## English

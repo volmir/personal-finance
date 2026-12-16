@@ -6,7 +6,7 @@
 
 Для opencode вариант reasoning задаётся суффиксом `#variant` в строке модели (например, `opencode/glm-5.3-flash-free#max`); ключ `efforts` при этом бэкенде игнорируется — при его наличии `load_config` печатает предупреждение в stderr.
 
-Платные наборы моделей opencode описываются в ключе `model_sets.opencode` (набор → `light`, `standard`, `heavy`) и выбираются флагом `--models <имя>`; флаг действует только при `backend="opencode"` и заменяет `models.opencode` на один запуск.
+Флаг `--models <имя>` выбирает набор из `model_sets.<backend>` активного бэкенда (`codex` или `opencode`) на один запуск. Набор заменяет модели всех трёх уровней (`light`, `standard`, `heavy`). В текущем [конфиге](../orchestrator/config.json) наборы заданы только для OpenCode.
 
 Права агента opencode ограничивает ключ `permissions` в `opencode.json` целевого проекта: оркестратор не передаёт ни `--auto`, ни песочницу (см. комментарий в `build_agent_command`).
 
