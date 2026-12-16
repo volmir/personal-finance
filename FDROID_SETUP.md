@@ -8,6 +8,8 @@
 
 Хеши и результаты проверок выпуска `v1.0.4` находятся в [отчёте о выпуске](docs/release-readiness-1.0.4.md).
 
+16.12.2026 репозиторий GitHub переименован в `volmir/personal-finance`. Ссылки обновлены в проекте (`c4593b05`), в рецепте форка `fdroiddata` (`61d082320e`) и в описании закрытого MR. После переименования локальные `fdroid lint` и `fdroid build` для `v1.0.4` (`versionCode 5`) прошли. Сравнение с опубликованным APK подтвердило воспроизводимость, проверка подписи подтвердила прежний сертификат разработчика.
+
 1. Увеличить `versionName` и `versionCode` в `app/build.gradle.kts` и `.fdroid.yml`. Добавить `changelogs/<versionCode>.txt` во всех шести локалях и заметки к релизу. Включить актуальные магазинные материалы в релизный коммит.
 2. На релизном коммите прогнать JVM/Robolectric и `lintRelease`. Собрать unsigned APK дважды из одного коммита с теми же JDK и SDK, без переменных подписи. Использовать полноценную копию репозитория с каталогом `.git` для корректной записи SHA в APK. Сравнить APK через `cmp`.
 3. Подписать проверенный APK прежним ключом через `apksigner` из Build Tools 36.0.0. Использовать `--alignment-preserved true`, включить v2 и v3, отключить v1 и v4. Сверить сертификат SHA-256 `d67a62a233c26662269925955c653464820bf121e155ca827359c3b99d9b6609` и выполнить `apksigcopier compare --unsigned`. Подготовить `PersonalFinance-v<versionName>.apk`, `SHA256SUMS.txt` и `SIGNING_CERTIFICATE.txt`. Сохранить артефакты и отчёты в локальном `build/releases/<versionName>/`.
