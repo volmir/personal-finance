@@ -142,9 +142,17 @@ app/src/main/java/com/example/
     └── localization/       # AppLanguage, AppStrings, StringsRu, StringsEn, StringsDe, StringsFr, StringsIt, StringsEs
 ```
 
-### Architecture Highlights
-- **MVVM:** Financial calculations live in `domain/`; screens read input, metrics, and simulation state from `MainViewModel`.
-- **Reactive State Management:** Kotlin Coroutines and `MutableStateFlow` / `StateFlow` with `collectAsStateWithLifecycle`.
+### How an input change reaches the screen
+
+In `volmir/personal-finance`, [MainViewModel](app/src/main/java/com/example/ui/MainViewModel.kt) loads saved inputs from SharedPreferences and calls [FinanceCalculator](app/src/main/java/com/example/domain/FinanceCalculator.kt) to derive base metrics. Two calculations answer different questions:
+
+- **How healthy is the current budget and balance sheet?** [FinancialAssessmentCalculator](app/src/main/java/com/example/domain/FinancialAssessmentCalculator.kt) combines available indicators into weighted groups, checks coverage and applies any score cap before rounding. The [assessment methodology](docs/financial-assessment-methodology.md) explains when a total is available.
+- **When could invested capital cover retirement spending?** [ProjectionEngine](app/src/main/java/com/example/domain/ProjectionEngine.kt) checks projected capital against the target at 0.01-year intervals and returns the first feasible point, if any. The [FIRE methodology](docs/fire-model-methodology.md) describes the spending and tax assumptions.
+
+The ViewModel uses Kotlin coroutines and exposes separate `StateFlow` values for base and simulated metrics. [FinanceApp](app/src/main/java/com/example/ui/FinanceApp.kt) reads them with `collectAsStateWithLifecycle`. Changing a scenario updates the FIRE projection while the audit and exports continue to use base values.
+
+### Android integration
+
 - **No app network permission:** The manifest does not request internet access. Android's share sheet can hand a report to an app selected by the user.
 - **Compose UI:** Four scrollable screens, reusable metric and scenario components, and a capital trajectory chart.
 
@@ -157,6 +165,8 @@ The project includes automated JVM unit and Robolectric integration test suites:
 - **First-Launch & Persistence Tests:** Demonstration defaults, restored input and simulator state, numeric validation, active-tab persistence, and recalculation after resume.
 - **Stress-Test Recalculations:** Automated testing of dynamic simulator scale bounds and scenario stacking.
 - **Localization & Text Assertions:** Formatting, plural forms, model assumptions, and audit icon/status consistency across all six languages.
+
+For examples of JVM checks, [FinancialAssessmentAggregationTest](app/src/test/java/com/example/FinancialAssessmentAggregationTest.kt) covers rounding boundaries and [ProjectionEngineTest](app/src/test/java/com/example/ProjectionEngineTest.kt) compares the retirement search with an independent calculation for zero and negative returns. [MainViewModelRobolectricTest](app/src/test/java/com/example/MainViewModelRobolectricTest.kt) exercises Android persistence, including recovery from corrupted preferences.
 
 ### Running Tests Locally
 
@@ -188,7 +198,7 @@ cd personal-finance
 ```bash
 bash ./gradlew assembleDebug
 ```
-The APK will be generated at: `app/build/outputs/apk/debug/app-debug.apk`.
+To run locally, install `app/build/outputs/apk/debug/app-debug.apk` on an Android 7.0+ device or emulator and open the app from the launcher.
 
 ### 3. Build Release APK
 ```bash
