@@ -1,10 +1,10 @@
 # Публикация Personal Finance & FIRE Audit в F-Droid
 
-Команды рассчитаны на Bash в Ubuntu. Подписанные APK распространяются через [GitHub Releases](https://github.com/volmir/personal_finance/releases).
+Команды рассчитаны на Bash в Ubuntu. Подписанные APK распространяются через [GitHub Releases](https://github.com/volmir/personal-finance/releases).
 
 ## Обновление существующего MR F-Droid
 
-Рабочая копия приложения находится в `/var/www/personal_finance`, копия `fdroiddata` — в `$HOME/src/fdroiddata-personal-finance`. Переменные окружения без секретов хранятся в `$HOME/src/personal-finance-fdroid.env`. Ветка `submit-personal-finance-1.0.1` форка `volmir561/fdroiddata` связана с [MR !56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526). Мейнтейнер закрыл MR 23.11.2026 по прежнему трёхмесячному правилу. Действующая политика требует шесть месяцев публичной разработки. Применимость нового срока к уже поданной заявке остаётся за мейнтейнерами. Ветку можно обновлять до повторного открытия.
+Рабочая копия приложения находится в `/var/www/personal-finance`, копия `fdroiddata` — в `$HOME/src/fdroiddata-personal-finance`. Переменные окружения без секретов хранятся в `$HOME/src/personal-finance-fdroid.env`. Ветка `submit-personal-finance-1.0.1` форка `volmir561/fdroiddata` связана с [MR !56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526). Мейнтейнер закрыл MR 23.11.2026 по прежнему трёхмесячному правилу. Действующая политика требует шесть месяцев публичной разработки. Применимость нового срока к уже поданной заявке остаётся за мейнтейнерами. Ветку можно обновлять до повторного открытия.
 
 Хеши и результаты проверок выпуска `v1.0.4` находятся в [отчёте о выпуске](docs/release-readiness-1.0.4.md).
 
@@ -58,9 +58,9 @@ git -C "$PF_FDROID_DATA" push origin HEAD:refs/heads/submit-personal-finance-1.0
 
 ## Архив проверок предыдущих версий
 
-Опубликован [v1.0.2](https://github.com/volmir/personal_finance/releases/tag/v1.0.2): `versionName = "1.0.2"`, `versionCode = 3`, релизный коммит `293849bcb33355ef68df9da68e09892fe2262529`. Сумма, сертификат, версия и флаги APK проверены; пересборка из тега совпала с опубликованным APK по всем 88 записям, отличается только блок подписи. Опубликованные теги не перемещаются. Результаты: [проверки 1.0.2](docs/release-readiness-1.0.2.md).
+Опубликован [v1.0.2](https://github.com/volmir/personal-finance/releases/tag/v1.0.2): `versionName = "1.0.2"`, `versionCode = 3`, релизный коммит `293849bcb33355ef68df9da68e09892fe2262529`. Сумма, сертификат, версия и флаги APK проверены; пересборка из тега совпала с опубликованным APK по всем 88 записям, отличается только блок подписи. Опубликованные теги не перемещаются. Результаты: [проверки 1.0.2](docs/release-readiness-1.0.2.md).
 
-На GitHub 24.11.2026 опубликован [v1.0.3 / versionCode 4](https://github.com/volmir/personal_finance/releases/tag/v1.0.3) из коммита `f444d5f1db486be2736ef7c6c9f523e97daefa8e`. [Отчёт о подготовке](docs/release-prep-1.0.3.md) содержит также результаты более поздней разработки и сверки скриншотов EXP-10 от 06.12.2026. Состояние `main` после EXP-10 вошло в подготовку [1.0.4](docs/release-notes-1.0.4.md).
+На GitHub 24.11.2026 опубликован [v1.0.3 / versionCode 4](https://github.com/volmir/personal-finance/releases/tag/v1.0.3) из коммита `f444d5f1db486be2736ef7c6c9f523e97daefa8e`. [Отчёт о подготовке](docs/release-prep-1.0.3.md) содержит также результаты более поздней разработки и сверки скриншотов EXP-10 от 06.12.2026. Состояние `main` после EXP-10 вошло в подготовку [1.0.4](docs/release-notes-1.0.4.md).
 
 Для опубликованного `versionCode = 3` заметки выпуска называются `fastlane/metadata/android/<locale>/changelogs/3.txt`, **не** `1.0.2.txt`. По правилам F-Droid changelog необязателен для сборки; если нужен один общий текст, достаточно `en-US/changelogs/3.txt` — английский служит запасной локалью. Для этого приложения предпочтительны все шесть локалей (`en-US`, `ru-RU`, `de-DE`, `fr-FR`, `it-IT`, `es-ES`), чтобы пользователи видели перевод. Каждый файл — не более **500 символов**. `1.txt` относится к `versionCode = 1`, `2.txt` — к версии 2, и они не заменяют заметки версии 3. Метаданные и новые скриншоты должны войти в релизный коммит до создания тега. [Официальный формат и правила F-Droid](https://f-droid.org/en/docs/All_About_Descriptions_Graphics_and_Screenshots/).
 
@@ -80,17 +80,17 @@ git -C "$PF_FDROID_DATA" push origin HEAD:refs/heads/submit-personal-finance-1.0
 
 | Пункт | Результат |
 | --- | --- |
-| Публичный релиз | [v1.0](https://github.com/volmir/personal_finance/releases/tag/v1.0), опубликован 03.11.2026 |
+| Публичный релиз | [v1.0](https://github.com/volmir/personal-finance/releases/tag/v1.0), опубликован 03.11.2026 |
 | Приложение | `io.github.volmir.personalfinance`, versionName `1.0`, versionCode `1` |
 | Релизный коммит | `d2c01ccb94d4340e799735002b7a0e4f92f60a37` |
 | APK | `PersonalFinance-v1.0.apk`, 1 855 743 байта; подпись и контрольная сумма проверены после скачивания |
-| Проверки GitHub Actions | JVM/Robolectric-тесты, Android Lint и проверка подписи [успешны](https://github.com/volmir/personal_finance/actions/runs/41631768887) |
+| Проверки GitHub Actions | JVM/Robolectric-тесты, Android Lint и проверка подписи [успешны](https://github.com/volmir/personal-finance/actions/runs/41631768887) |
 | Проверки F-Droid | Для `v1.0` от 03.11.2026 `fdroid lint` и `fdroid build` успешны; сканер исходников не выявил блокирующих проблем. После восстановления окружения линтер повторно пройден |
 | Воспроизводимость | Для `v1.0` от 03.11.2026 `apksigcopier` успешно сравнил локальную сборку F-Droid с подписанным APK GitHub; для будущего релиза проверку повторить |
 | Рецепт | [metadata/io.github.volmir.personalfinance.yml](./metadata/io.github.volmir.personalfinance.yml), с полным SHA коммита, `RepoType`, `Repo`, `Binaries` и `AllowedAPKSigningKeys` |
 | Подготовленная ветка | Восстановлена `add-personal-finance` в `$HOME/src/fdroiddata-personal-finance`; локальный коммит содержит только рецепт приложения, push не выполнялся |
 | Проверка на устройстве | По сообщению автора, выявлены баги; нужны исправления и повторная проверка нового релиза |
-| Текущий код | Синхронизирован с `origin/main`: `2f6b01d`, исправление склонения количества лет в FIRE. [CI этого коммита](https://github.com/volmir/personal_finance/actions/runs/41796061495) успешен; новый релиз ещё не выпущен |
+| Текущий код | Синхронизирован с `origin/main`: `2f6b01d`, исправление склонения количества лет в FIRE. [CI этого коммита](https://github.com/volmir/personal-finance/actions/runs/41796061495) успешен; новый релиз ещё не выпущен |
 | Происхождение иконки | Текущая иконка (с 1.1) сгенерирована 18.11.2026 моделью Nano Banana 2.1 и перерисована векторно, C2PA-подписи у неё нет. У прежней иконки C2PA-подпись, хеш и цепочка к официальному корневому сертификату Google были проверены. [Отчёт и пределы проверки](./docs/icon-source.md) сохранены |
 | Заявка в официальный каталог | Не подана; ещё нужны исправленный релиз, основание по сроку разработки, CI и ревью F-Droid |
 
@@ -204,7 +204,7 @@ git switch -c add-personal-finance upstream/master
 ```bash
 cd "$PF_FDROID_DATA"
 mkdir -p metadata
-cp /var/www/personal_finance/metadata/io.github.volmir.personalfinance.yml \
+cp /var/www/personal-finance/metadata/io.github.volmir.personalfinance.yml \
   metadata/io.github.volmir.personalfinance.yml
 git diff -- metadata/io.github.volmir.personalfinance.yml
 ```
@@ -290,7 +290,7 @@ docker run --rm --user vagrant \
 
 ```bash
 export PF_APK_DOWNLOAD=$(mktemp -d)
-gh release download v1.0.1 --repo volmir/personal_finance \
+gh release download v1.0.1 --repo volmir/personal-finance \
   --dir "$PF_APK_DOWNLOAD"
 (cd "$PF_APK_DOWNLOAD" && sha256sum -c SHA256SUMS.txt)
 apksigner verify --verbose --print-certs "$PF_APK_DOWNLOAD/PersonalFinance-v1.0.1.apk"
@@ -336,7 +336,7 @@ PY
 
 В заявку включить:
 
-- исходники, лицензию MIT и ссылку на [релиз v1.0.1](https://github.com/volmir/personal_finance/releases/tag/v1.0.1);
+- исходники, лицензию MIT и ссылку на [релиз v1.0.1](https://github.com/volmir/personal-finance/releases/tag/v1.0.1);
 - описание пользы и отличий приложения;
 - результаты проверки на устройстве, сборки и воспроизводимости;
 - сведения о сохранении подписи разработчика;

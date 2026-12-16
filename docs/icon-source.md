@@ -17,7 +17,7 @@
 
 ## Предыдущая иконка (1.0–1.0.1)
 
-Исходный рисунок щита, монеты и стрелки взят из [ранее включённого в проект JPG](https://github.com/volmir/personal_finance/blob/d23a23c3d790b9abd7b37bbb0a7d5d9d6382cab7/app/src/main/res/drawable/ic_app_finance_logo_1791442290115.jpg).
+Исходный рисунок щита, монеты и стрелки взят из [ранее включённого в проект JPG](https://github.com/volmir/personal-finance/blob/d23a23c3d790b9abd7b37bbb0a7d5d9d6382cab7/app/src/main/res/drawable/ic_app_finance_logo_1791442290115.jpg).
 Прозрачный foreground находился в `app/src/main/res/drawable/ic_app_finance_logo.png`; с заменой иконки в ветке после 1.0.1 этот файл удалён.
 Иконка распространяется на условиях [MIT](../LICENSE), как часть проекта PersonalFinance.
 

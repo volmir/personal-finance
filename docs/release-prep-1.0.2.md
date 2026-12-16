@@ -43,7 +43,7 @@
 ## Осталось после релиза (не выполнено)
 
 1. ~~Создать тег `v1.0.2` и отправить его~~ — выполнено 18.11.2026: аннотированный тег с SSH-подписью, объект `74f00d43666b02f04c4401bf7f0b3b753b5917c8`.
-2. ~~Дождаться CI и проверить APK~~ — выполнено: [CI 44273637556](https://github.com/volmir/personal_finance/actions/runs/44273637556) успешен, `sha256sum -c`, `apksigner verify --print-certs` и `aapt2 dump badging` проверены.
+2. ~~Дождаться CI и проверить APK~~ — выполнено: [CI 44273637556](https://github.com/volmir/personal-finance/actions/runs/44273637556) успешен, `sha256sum -c`, `apksigner verify --print-certs` и `aapt2 dump badging` проверены.
 3. ~~Добавить запись `1.0.2` / `3` в `metadata/io.github.volmir.personalfinance.yml`~~ — выполнено после публикации, с полным SHA `293849b`.
 4. Пересобрать `lintRelease` и `assembleRelease` с ключом, повторить проверку в официальном контейнере F-Droid и сравнить APK через `apksigcopier` (для `v1.0.2` не выполнялось).
 5. Обновить MR F-Droid (`!56526`) веткой с рецептом `1.0.2` и дождаться pipeline.

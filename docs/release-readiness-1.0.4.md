@@ -1,6 +1,6 @@
 # Выпуск v1.0.4 — 14.12.2026
 
-[GitHub Release](https://github.com/volmir/personal_finance/releases/tag/v1.0.4) опубликован в 12:44 UTC. Подписанный тег `v1.0.4` указывает на `76b4682dfce0621c8c4e1b263d2e07ec12122553`. Версия APK — `1.0.4 / 5`, пакет — `io.github.volmir.personalfinance`, minSdk 24, targetSdk 36. APK работает офлайн, без разрешения `INTERNET`. Флаги `debuggable` и `testOnly` выключены.
+[GitHub Release](https://github.com/volmir/personal-finance/releases/tag/v1.0.4) опубликован в 12:44 UTC. Подписанный тег `v1.0.4` указывает на `76b4682dfce0621c8c4e1b263d2e07ec12122553`. Версия APK — `1.0.4 / 5`, пакет — `io.github.volmir.personalfinance`, minSdk 24, targetSdk 36. APK работает офлайн, без разрешения `INTERNET`. Флаги `debuggable` и `testOnly` выключены.
 
 | Проверка | Результат |
 | --- | --- |

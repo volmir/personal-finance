@@ -39,11 +39,11 @@
 
 | Проверка | Результат |
 | --- | --- |
-| Релиз | [v1.0.1](https://github.com/volmir/personal_finance/releases/tag/v1.0.1), опубликован 09.11.2026 |
+| Релиз | [v1.0.1](https://github.com/volmir/personal-finance/releases/tag/v1.0.1), опубликован 09.11.2026 |
 | Релизный коммит | `b94949e09844450a126a16a8f73f50edd87cd64a` |
 | Объект аннотированного тега | `4df86fc28dc95673c788bd359c44b6cf9adccdf4` |
-| CI коммита до тега | [Run Unit Tests успешен](https://github.com/volmir/personal_finance/actions/runs/42615331336) |
-| Релизный CI тега | [Build, Test and Release успешен](https://github.com/volmir/personal_finance/actions/runs/42616019065): тесты, валидация секретов, lintRelease assembleRelease, проверка подписи и флагов, публикация |
+| CI коммита до тега | [Run Unit Tests успешен](https://github.com/volmir/personal-finance/actions/runs/42615331336) |
+| Релизный CI тега | [Build, Test and Release успешен](https://github.com/volmir/personal-finance/actions/runs/42616019065): тесты, валидация секретов, lintRelease assembleRelease, проверка подписи и флагов, публикация |
 | SHA-256 опубликованного APK | `37e68af509530f630892eca3c38727340d147c45907cea56471397841503d86b` |
 | Размер APK | 1855739 байт |
 | SHA-256 сертификата | `d67a62a233c26662269925955c653464820bf121e155ca827359c3b99d9b6609`, прежний ключ v1.0 |

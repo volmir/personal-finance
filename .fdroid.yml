@@ -4,9 +4,9 @@ Categories:
   - Finance Manager
 License: MIT
 AuthorName: Personal Finance & FIRE
-SourceCode: https://github.com/volmir/personal_finance
-IssueTracker: https://github.com/volmir/personal_finance/issues
-Changelog: https://github.com/volmir/personal_finance/releases
+SourceCode: https://github.com/volmir/personal-finance
+IssueTracker: https://github.com/volmir/personal-finance/issues
+Changelog: https://github.com/volmir/personal-finance/releases
 
 AutoUpdateMode: Version
 UpdateCheckMode: Tags

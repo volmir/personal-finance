@@ -2,15 +2,15 @@ Categories:
   - Finance Manager
 License: MIT
 AuthorName: Personal Finance & FIRE
-SourceCode: https://github.com/volmir/personal_finance
-IssueTracker: https://github.com/volmir/personal_finance/issues
-Changelog: https://github.com/volmir/personal_finance/releases
+SourceCode: https://github.com/volmir/personal-finance
+IssueTracker: https://github.com/volmir/personal-finance/issues
+Changelog: https://github.com/volmir/personal-finance/releases
 
 AutoName: Finance & FIRE
 
 RepoType: git
-Repo: https://github.com/volmir/personal_finance.git
-Binaries: https://github.com/volmir/personal_finance/releases/download/v%v/PersonalFinance-v%v.apk
+Repo: https://github.com/volmir/personal-finance.git
+Binaries: https://github.com/volmir/personal-finance/releases/download/v%v/PersonalFinance-v%v.apk
 
 AllowedAPKSigningKeys:
   - d67a62a233c26662269925955c653464820bf121e155ca827359c3b99d9b6609

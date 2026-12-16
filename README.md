@@ -12,11 +12,11 @@
 
 ## 📲 Installation
 
-- Download the signed APK from [GitHub Releases](https://github.com/volmir/personal_finance/releases).
-- Signing certificate SHA-256: `D6:7A:62:A2:33:C2:66:62:26:99:25:95:5C:65:34:64:82:0B:F1:21:E1:55:CA:82:73:59:C3:B9:9D:9B:66:09`. See [SIGNING_CERTIFICATE.txt](https://github.com/volmir/personal_finance/releases/latest/download/SIGNING_CERTIFICATE.txt) for certificate details. Each release also includes `SHA256SUMS.txt` for checking the downloaded APK.
+- Download the signed APK from [GitHub Releases](https://github.com/volmir/personal-finance/releases).
+- Signing certificate SHA-256: `D6:7A:62:A2:33:C2:66:62:26:99:25:95:5C:65:34:64:82:0B:F1:21:E1:55:CA:82:73:59:C3:B9:9D:9B:66:09`. See [SIGNING_CERTIFICATE.txt](https://github.com/volmir/personal-finance/releases/latest/download/SIGNING_CERTIFICATE.txt) for certificate details. Each release also includes `SHA256SUMS.txt` for checking the downloaded APK.
 - The app works offline and does not request the internet permission.
 
-This source tree contains **1.0.4 / versionCode 5**. See the [release notes](./docs/release-notes-1.0.4.md) and the [GitHub Releases page](https://github.com/volmir/personal_finance/releases) for signed versions.
+This source tree contains **1.0.4 / versionCode 5**. See the [release notes](./docs/release-notes-1.0.4.md) and the [GitHub Releases page](https://github.com/volmir/personal-finance/releases) for signed versions.
 
 ---
 
@@ -180,8 +180,8 @@ Install Android SDK Platform `android-36.1` and Build Tools `36.0.0`, and select
 
 ### 1. Clone the repository
 ```bash
-git clone https://github.com/volmir/personal_finance.git
-cd personal_finance
+git clone https://github.com/volmir/personal-finance.git
+cd personal-finance
 ```
 
 ### 2. Build Debug APK
@@ -202,7 +202,7 @@ With `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD`, and `KEY_ALIAS` set for 
 
 Distribution uses signed GitHub Releases:
 
-- 📦 **[GitHub Releases](https://github.com/volmir/personal_finance/releases):** Signed APKs, APK checksums, and public signing certificate information.
+- 📦 **[GitHub Releases](https://github.com/volmir/personal-finance/releases):** Signed APKs, APK checksums, and public signing certificate information.
 - 🤖 **[F-Droid Inclusion Guide](./FDROID_SETUP.md):** Prepare and test the build recipe in advance. Submit to the official repository no earlier than **January 10, 2027**, after three months of active development since October 10, 2026, unless a documented policy exception applies. Inclusion remains subject to review.
 - 🚀 **Manual release.** Build and sign with the existing release key, verify the APK and prepare its checksum and certificate information before publishing with explicit author approval. See the [release procedure](./FDROID_SETUP.md).
 - 📁 **Fastlane metadata.** [fastlane/metadata/android](./fastlane/metadata/android) contains store titles and descriptions in `ru-RU`, `en-US`, `de-DE`, `es-ES`, `fr-FR`, and `it-IT`. Release notes use `changelogs/<versionCode>.txt`, with `changelogs/5.txt` for 1.0.4. Screenshots are in each locale’s `images/phoneScreenshots/` directory.
@@ -239,9 +239,9 @@ Icon provenance, adaptation, and licensing notes are recorded in [docs/icon-sour
 
 ## 💬 Feedback and Community
 
-Questions about the app, FIRE assumptions, and feature ideas: **[GitHub Discussions](https://github.com/volmir/personal_finance/discussions)**.
+Questions about the app, FIRE assumptions, and feature ideas: **[GitHub Discussions](https://github.com/volmir/personal-finance/discussions)**.
 
-Reproducible bugs, calculation errors, and interface problems: **[Report an issue](https://github.com/volmir/personal_finance/issues/new/choose)** using the guided forms.
+Reproducible bugs, calculation errors, and interface problems: **[Report an issue](https://github.com/volmir/personal-finance/issues/new/choose)** using the guided forms.
 
 See [FEEDBACK.md](./docs/FEEDBACK.md) for Russian and English guidance. The [video walkthrough](https://www.youtube.com/watch?v=BnHzJTz49Uo) demonstrates the main workflows.
 

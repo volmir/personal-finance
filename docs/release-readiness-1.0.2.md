@@ -17,7 +17,7 @@
 | Скриншоты | Повторная генерация успешна: 24 PNG 1080×2400, по 4 на локаль; все 24 файла изменились |
 | Воспроизводимость unsigned APK | Два запуска `clean assembleRelease --offline` дали байт-в-байт одинаковый APK: SHA-256 `7dc15267dab6b255561dce6258397bbd192358478a26b61345f3048748bcdce2`, 1 560 018 байт |
 | Заметки `changelogs/3.txt` | Шесть файлов, по 6 строк, длина: ru 487, en 453, de 488, es 488, fr 497, it 490 символов (≤ 500) |
-| CI релизного коммита | [Run Unit Tests успешен](https://github.com/volmir/personal_finance/actions/runs/44270154409) на JDK 17 |
+| CI релизного коммита | [Run Unit Tests успешен](https://github.com/volmir/personal-finance/actions/runs/44270154409) на JDK 17 |
 
 ## Публикация и проверка артефактов — 18.11.2026
 
@@ -26,8 +26,8 @@
 | Тег | Аннотированный `v1.0.2` с SSH-подписью, объект тега `74f00d43666b02f04c4401bf7f0b3b753b5917c8` |
 | Релизный коммит | `293849bcb33355ef68df9da68e09892fe2262529` |
 | Проверка подписи тега локально | `git tag -v`: `Good "git" signature for volmir@ukr.net with RSA key SHA256:ixD/wpXxZkEW0RjYzsXlHmfIPdWAFgSTTS2fACvLWsI` (через временный `gpg.ssh.allowedSignersFile`, в репозиторий не добавлен) |
-| Релизный CI тега | [Build, Test and Release успешен](https://github.com/volmir/personal_finance/actions/runs/44273637556): оба задания, включая проверку секретов, `lintRelease assembleRelease`, проверку подписи и публикацию |
-| Релиз | [v1.0.2](https://github.com/volmir/personal_finance/releases/tag/v1.0.2), опубликован 18.11.2026 09:15 UTC |
+| Релизный CI тега | [Build, Test and Release успешен](https://github.com/volmir/personal-finance/actions/runs/44273637556): оба задания, включая проверку секретов, `lintRelease assembleRelease`, проверку подписи и публикацию |
+| Релиз | [v1.0.2](https://github.com/volmir/personal-finance/releases/tag/v1.0.2), опубликован 18.11.2026 09:15 UTC |
 | SHA-256 опубликованного APK | `d8a51625b02fa013939de561e54a7bad05f372eeb81e19a7b53f62b2b9cd7fe9` |
 | Размер APK | 1 564 114 байт |
 | SHA-256 сертификата | `d67a62a233c26662269925955c653464820bf121e155ca827359c3b99d9b6609`, прежние ключи v1.0 и v1.0.1 |

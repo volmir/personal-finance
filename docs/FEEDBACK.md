@@ -2,10 +2,10 @@
 
 Спасибо, что помогаете развивать **Финансы и FIRE**!
 
-- **Вопросы, идеи и обсуждения:** [GitHub Discussions](https://github.com/volmir/personal_finance/discussions).
-- **Воспроизводимые ошибки:** [GitHub Issues](https://github.com/volmir/personal_finance/issues/new/choose).
+- **Вопросы, идеи и обсуждения:** [GitHub Discussions](https://github.com/volmir/personal-finance/discussions).
+- **Воспроизводимые ошибки:** [GitHub Issues](https://github.com/volmir/personal-finance/issues/new/choose).
 - **Видеообзор:** [YouTube](https://www.youtube.com/watch?v=BnHzJTz49Uo).
-- **APK:** [GitHub Releases](https://github.com/volmir/personal_finance/releases).
+- **APK:** [GitHub Releases](https://github.com/volmir/personal-finance/releases).
 
 ## Как выбрать раздел
 
@@ -25,6 +25,6 @@
 
 # Feedback (English)
 
-Questions, feature ideas, and discussions belong in [GitHub Discussions](https://github.com/volmir/personal_finance/discussions). Reproducible bugs, calculation errors, and UI problems belong in [GitHub Issues](https://github.com/volmir/personal_finance/issues/new/choose).
+Questions, feature ideas, and discussions belong in [GitHub Discussions](https://github.com/volmir/personal-finance/discussions). Reproducible bugs, calculation errors, and UI problems belong in [GitHub Issues](https://github.com/volmir/personal-finance/issues/new/choose).
 
 Please include the app version, Android version, device, steps to reproduce, expected behavior, and actual behavior. **Use fictional financial values and remove private information from screenshots and logs.**
