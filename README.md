@@ -30,7 +30,7 @@ Enter monthly totals and current asset and debt balances manually. The app calcu
 
 ### 🌟 Core Philosophy
 - **Works offline:** The app manifest does not request `android.permission.INTERNET`; calculations and saved financial data stay on the device. There is no account sign-in or bank connection.
-- **Local persistence:** User inputs and simulator state are stored locally. The initial form is prefilled with a fictional demonstration financial profile. The values are illustrative examples, not measured population averages, personalized estimates or region-specific defaults.
+- **Local persistence:** User inputs and simulator state are stored locally. The initial form is prefilled with an illustrative financial profile for a general international audience. Its original figures were AI-generated estimates intended to approximate typical US values at the time of development; they are not independently verified US or global averages, personalized estimates or region-specific defaults.
 - **Transparent assumptions:** Metrics use explicit formulas, including the Fisher equation for real return, age-based Fidelity milestones, and a FIRE projection through the selected life-expectancy horizon. The projection does not use the 4% rule or Trinity Study.
 
 ---
