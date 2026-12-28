@@ -16,7 +16,7 @@ The user enters:
 - expected nominal return, inflation, and the capital-gains tax rate;
 - birth date and the life-expectancy age through which the projection runs.
 
-Expandable guidance with category examples is available for income, expenses, assets, liabilities, investments, and planning-horizon parameters. The reserve uses liquid assets by default on new installations. The emergency-fund toggle adds financial assets to the reserve, and existing installations keep their reserve setting after updates. Older installations without a saved setting continue to include financial assets. The initial form contains demonstration values identified in the code as US averages; these are a starting example, not an assessment of the user or local statistics.
+Expandable guidance with category examples is available for income, expenses, assets, liabilities, investments, and planning-horizon parameters. The reserve uses liquid assets by default on new installations. The emergency-fund toggle adds financial assets to the reserve, and existing installations keep their reserve setting after updates. Older installations without a saved setting continue to include financial assets. The initial form contains a fictional demonstration financial profile. Its values are illustrative only; they are neither measured population averages nor an assessment of the user or local statistics.
 
 Users can choose among 13 currency symbols: `$`, `€`, `₽`, `₴`, `₸`, `Br`, `֏`, `£`, `¥`, `CHF`, `C$`, `A$`, `₹`. The selection changes the displayed symbol without converting amounts or using exchange rates.
 
