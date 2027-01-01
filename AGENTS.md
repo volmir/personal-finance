@@ -5,7 +5,7 @@ Personal Finance & FIRE Audit — offline Android app (Kotlin, Jetpack Compose, 
 ## 0. Working rules
 
 - Reply to the user in **Russian**, briefly. Code identifiers and commit messages stay in English.
-- Current phase: **release hardening; `1.0.4` / `5` is published on GitHub**. Fix defects and logical inconsistencies only. **No new features, no behavior changes beyond the fix, no refactors that are not needed for the fix.** If a fix would change a user-visible number, say so before applying it. Согласованные очереди FA-01–FA-11 и FIRE-M01–M09 реализованы в пределах методик `docs/financial-assessment-methodology.md` и `docs/fire-model-methodology.md` и вошли в `1.0.4`.
+- Current phase: **release hardening; `1.0.5` / `6` is published on GitHub**. Fix defects and logical inconsistencies only. **No new features, no behavior changes beyond the fix, no refactors that are not needed for the fix.** If a fix would change a user-visible number, say so before applying it. Согласованные очереди FA-01–FA-11 и FIRE-M01–M09 реализованы в пределах методик `docs/financial-assessment-methodology.md` и `docs/fire-model-methodology.md` и вошли в `1.0.4`. В `1.0.5` вошли уточнения текстов КФС и Fidelity, календарь жизни и актуализированные описания магазинов.
 - Minimal diffs: do not reformat, rename, or reorder untouched code. One logical change per commit.
 - Never silently edit a test expectation to make a test pass. If an expectation must change, state which value changed, by how much, and why.
 - Every bug fix ships with a regression test (boundary values for formulas).
@@ -31,8 +31,8 @@ Personal Finance & FIRE Audit — offline Android app (Kotlin, Jetpack Compose, 
 |---|---|
 | applicationId | `io.github.volmir.personalfinance` (**never change**: it is the app identity for updates and F-Droid) |
 | namespace / package | `com.example` (keep until after 1.0; renaming is a repo-wide refactor with no user benefit) |
-| Version | `versionName 1.0.4`, `versionCode 5` (`app/build.gradle.kts`), published on GitHub |
-| Release tag | Published `v1.0.4`, commit `76b4682dfce0621c8c4e1b263d2e07ec12122553`; never delete or move published tags |
+| Version | `versionName 1.0.5`, `versionCode 6` (`app/build.gradle.kts`), published on GitHub |
+| Release tag | Published `v1.0.5`, commit `68fc0cd6e4423dda6feccb67cba26fcc7778ec37`; never delete or move published tags |
 | SDK | minSdk 24, targetSdk 36, compileSdk 36.1 (`release(36) { minorApiLevel = 1 }`) |
 | Toolchain | JDK 17 supported (former CI); JDK 21 verified locally. AGP 9.1.1, Kotlin 2.2.10, Compose BOM 2024.09.01, core library desugaring 2.1.5 |
 | Dependencies | all in `gradle/libs.versions.toml`; FLOSS only |
@@ -201,12 +201,12 @@ Order for multi-step plans: numeric foundation (rounding, score) → status/text
 
 ## 9. Known open defects (remove a line when fixed)
 
-Verification of the published release is recorded in `docs/release-readiness-1.0.4.md`. The former total-score rounding defect is covered by `FinancialAssessmentAggregationTest` boundary regressions.
+Verification of the published release is recorded in `docs/release-readiness-1.0.5.md`; earlier results are in `docs/release-readiness-1.0.4.md`. The former total-score rounding defect is covered by `FinancialAssessmentAggregationTest` boundary regressions.
 
 ## 10. Release and F-Droid
 
 - Before tagging a future release: tests green, `lintRelease` without errors, two unsigned release builds byte-identical, store screenshots refreshed after text changes unless the owner explicitly approves reuse, release commit pushed, explicit author confirmation received. The owner intentionally removed the release workflow; do not restore it. Run checks and sign manually with the existing release key; verify the published signed APK and run available API 24 and 36 emulators after publication.
-- `v1.0.4` uses the 30 screenshots generated and reviewed during EXP-10. Release checks are recorded alongside the source and artifact hashes.
+- `v1.0.5` regenerated the 30 store screenshots with the current localizations; no image bytes changed relative to `1.0.4`. Release checks are recorded alongside the source and artifact hashes.
 - `metadata/io.github.volmir.personalfinance.yml` keeps verified historical builds and tracks the latest verified release by full commit hash. Add future builds after publication and artifact verification.
 - The current [F-Droid inclusion policy](https://f-droid.org/docs/Inclusion_Policy/#quality-control) requires 6 months of public development, which would be reached around 2027-04-10 with continued maintenance. A maintainer closed early MR [!56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526) on 2026-11-23 under the previous 3-month rule. The maintainers decide how the updated policy applies to this submission. Use its existing source branch for updates.
 - Release publication is manual; `.github/workflows/build-and-release.yml` was intentionally removed by the owner. Never create or push release tags unless the user asks. Never delete or move a published tag.

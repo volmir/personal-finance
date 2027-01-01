@@ -44,7 +44,14 @@ Builds:
     gradle:
       - yes
 
+  - versionName: '1.0.5'
+    versionCode: 6
+    commit: 68fc0cd6e4423dda6feccb67cba26fcc7778ec37
+    subdir: app
+    gradle:
+      - yes
+
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
-CurrentVersion: '1.0.4'
-CurrentVersionCode: 5
+CurrentVersion: '1.0.5'
+CurrentVersionCode: 6
