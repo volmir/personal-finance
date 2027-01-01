@@ -355,11 +355,11 @@ val StringsIt: AppStrings = object : AppStrings {
     override val metricNetWorthAssetsFormat: (prefix: String, amount: String) -> String = { prefix, amount -> "$prefix$amount" }
     override val metricNetWorthNegativeAssetsFormat: (prefix: String, amount: String, negative: String) -> String = { prefix, amount, negative -> "$prefix$amount ($negative)" }
 
-    override val metricFidelityTitle: String = "Benchmark: Traguardi di capitale Fidelity"
+    override val metricFidelityTitle: String = "Obiettivi di risparmio per età di Fidelity"
     override val metricFidelityFormula: String = "Reddito annuo * Moltiplicatore"
-    override val metricFidelityDesc: String = "Punti di riferimento Fidelity: età 30 — 1x, 40 — 3x, 50 — 6x, 60 — 8x e 67 — 10x il reddito annuo. L'app interpola linearmente e applica 0,5x prima dei 25 anni. Vengono conteggiati il patrimonio liquido e finanziario al netto dei debiti non coperti da immobili; i beni immobiliari sono esclusi.\n\nEsempio: a 40 anni con 100.000 di reddito annuo, il target è 300.000.\n\nNota: Questa applicazione non è affiliata a Fidelity Investments e adotta questi parametri esclusivamente a scopo divulgativo."
+    override val metricFidelityDesc: String = "Fidelity Viewpoints pubblica obiettivi di risparmio pensionistico come multipli del reddito annuo: 1x a 30 anni, 3x a 40, 6x a 50, 8x a 60 e 10x a 67. L’app interpola linearmente tra questi punti, usa 0,5x fino ai 25 anni inclusi e mantiene 10x dai 67 anni in poi. Il capitale considerato è dato dalle attività liquide e finanziarie meno max(0, passività − valore degli immobili); gli immobili stessi sono esclusi. L’app confronta questo importo con l’obiettivo legato all’età.\n\nEsempio: a 40 anni con un reddito annuo di 100.000, l’obiettivo è 300.000.\n\nQuesta app non è affiliata a Fidelity Investments, che non la sponsorizza né la approva. L’app usa i parametri pubblicati come riferimento e applica proprie regole di valutazione e stato."
     override val metricFidelitySubFormat: (age: Int, mult: String) -> String = { age, mult -> "Età: $age anni | Moltiplicatore: ${mult}x" }
-    override val metricFidelityProgress: String = "Progresso verso il target Fidelity:"
+    override val metricFidelityProgress: String = "Confronto con l’obiettivo di risparmio per età:"
     override val metricFidelityCapitalFormat: (capital: String) -> String = { capital -> "Capitale considerato: $capital" }
     override val fidelityProgressRatioFormat: (String, String) -> String = { capital, target -> "($capital su $target)" }
 
@@ -668,11 +668,11 @@ val StringsIt: AppStrings = object : AppStrings {
     override val auditNetWorthNoAssets: String = "ℹ️ Patrimonio netto (%1${'$'}s): Non risultano attività né passività."
     override val auditNetWorthNegative: String = "🚨 Patrimonio netto (Saldo negativo: %1${'$'}s): Patrimonio netto negativo (insolvenza tecnica). Le passività complessive superano tutte le attività possedute."
 
-    override val auditFidelityTitle: String = "Benchmark Fidelity"
-    override val auditFidelityPositive: String = "✅ Traguardo di capitale per età (Fidelity: %1${'$'}s del target): Il capitale raggiunge il riferimento per la tua età %2${'$'}s. Traiettoria eccellente a lungo termine."
-    override val auditFidelityNeutral: String = "ℹ️ Traguardo di capitale per età (Fidelity: %1${'$'}s del target): Il capitale corrisponde alle linee guida di risparmio per la tua età %2${'$'}s."
-    override val auditFidelityNegativeInsolvent: String = "🚨 Traguardo di capitale per età (Fidelity): Il capitale liquido e finanziario al netto dei debiti è negativo (%1${'$'}s). Le passività impediscono il raggiungimento del traguardo %2${'$'}s."
-    override val auditFidelityNegativeLagging: String = "⚠️ Traguardo di capitale per età (Fidelity: %1${'$'}s del target): In ritardo rispetto al benchmark consigliato per la tua età %2${'$'}s. Si raccomanda di accelerare il risparmio."
+    override val auditFidelityTitle: String = "Valutazione dell’app sui parametri Fidelity"
+    override val auditFidelityPositive: String = "✅ Valutazione dell’app sui parametri per età Fidelity (%1${'$'}s dell’obiettivo): il capitale considerato raggiunge l’obiettivo di risparmio per età %2${'$'}s. Ottima prospettiva a lungo termine."
+    override val auditFidelityNeutral: String = "ℹ️ Valutazione dell’app sui parametri per età Fidelity (%1${'$'}s dell’obiettivo): il capitale considerato è vicino all’obiettivo di risparmio per età %2${'$'}s."
+    override val auditFidelityNegativeInsolvent: String = "🚨 Valutazione dell’app sui parametri per età Fidelity: il capitale considerato dopo i debiti non coperti è negativo (%1${'$'}s). Le passività ostacolano il raggiungimento dell’obiettivo per età %2${'$'}s."
+    override val auditFidelityNegativeLagging: String = "⚠️ Valutazione dell’app sui parametri per età Fidelity (%1${'$'}s dell’obiettivo): il capitale considerato è inferiore all’obiettivo di risparmio per età %2${'$'}s. Accelerare i risparmi può aiutare."
 
     override val auditCfsTitle: String = "Tasso di libertà finanziaria"
     override val auditCfsCoverage: String = "Il CFS indica per quanti anni il patrimonio netto, immobili compresi, può coprire le spese. La scheda FIRE valuta la possibilità di vivere dei redditi del capitale."
@@ -715,7 +715,7 @@ val StringsIt: AppStrings = object : AppStrings {
     override val exportCfsLine: String = "• CFS: %1${'$'}s (%2${'$'}s)"
     override val exportFireTargetCapitalLine: String = "• Capitale target FIRE: %1${'$'}s"
     override val exportFireTimeToRetirementLine: String = "• Tempo alla pensione: %1${'$'}s"
-    override val exportFidelityLine: String = "• Benchmark Fidelity: %1${'$'}s (%2${'$'}sx reddito annuo) — %3${'$'}s dell'obiettivo"
+    override val exportFidelityLine: String = "• Confronto dell’app con i parametri per età Fidelity: %1${'$'}s (%2${'$'}sx del reddito annuo) — %3${'$'}s dell’obiettivo"
 
     // Financial Assessment Summary (FA-05)
     override val assessmentSummaryStatusAttention: String = "La situazione finanziaria richiede attenzione."

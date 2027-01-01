@@ -355,11 +355,11 @@ val StringsEs: AppStrings = object : AppStrings {
     override val metricNetWorthAssetsFormat: (prefix: String, amount: String) -> String = { prefix, amount -> "$prefix$amount" }
     override val metricNetWorthNegativeAssetsFormat: (prefix: String, amount: String, negative: String) -> String = { prefix, amount, negative -> "$prefix$amount ($negative)" }
 
-    override val metricFidelityTitle: String = "Referencia: Hitos de capital Fidelity"
+    override val metricFidelityTitle: String = "Objetivos de ahorro por edad de Fidelity"
     override val metricFidelityFormula: String = "Ingresos anuales * Multiplicador"
-    override val metricFidelityDesc: String = "Hitos Fidelity: a los 30 años — 1x, 40 — 3x, 50 — 6x, 60 — 8x y 67 — 10x los ingresos anuales. La app interpola linealmente y aplica 0,5x antes de los 25 años. Se contabilizan los activos líquidos y financieros deduciendo las deudas no cubiertas por inmuebles; los bienes inmobiliarios quedan excluidos.\n\nEjemplo: a los 40 años con 100.000 de ingresos anuales, el objetivo es 300.000.\n\nNota: Esta aplicación no tiene vinculación con Fidelity Investments y emplea estos hitos con fines puramente divulgativos."
+    override val metricFidelityDesc: String = "Fidelity Viewpoints publica objetivos de ahorro para la jubilación como múltiplos de los ingresos anuales: 1x a los 30 años, 3x a los 40, 6x a los 50, 8x a los 60 y 10x a los 67. La aplicación interpola linealmente entre estos puntos, usa 0,5x hasta los 25 años inclusive y mantiene 10x a partir de los 67. El capital considerado equivale a los activos líquidos y financieros menos max(0, pasivos − valor de los inmuebles); los inmuebles quedan excluidos. La aplicación compara esta cantidad con el objetivo correspondiente a la edad.\n\nEjemplo: a los 40 años con ingresos anuales de 100.000, el objetivo es 300.000.\n\nEsta aplicación no está vinculada a Fidelity Investments, que no la patrocina ni la respalda. La aplicación usa los objetivos publicados como referencia y aplica sus propias reglas de puntuación y estado."
     override val metricFidelitySubFormat: (age: Int, mult: String) -> String = { age, mult -> "Edad: $age años | Multiplicador: ${mult}x" }
-    override val metricFidelityProgress: String = "Progreso hacia el objetivo Fidelity:"
+    override val metricFidelityProgress: String = "Comparación con el objetivo de ahorro por edad:"
     override val metricFidelityCapitalFormat: (capital: String) -> String = { capital -> "Capital considerado: $capital" }
     override val fidelityProgressRatioFormat: (String, String) -> String = { capital, target -> "($capital de $target)" }
 
@@ -668,11 +668,11 @@ val StringsEs: AppStrings = object : AppStrings {
     override val auditNetWorthNoAssets: String = "ℹ️ Patrimonio neto (%1${'$'}s): No constan activos ni pasivos."
     override val auditNetWorthNegative: String = "🚨 Patrimonio neto (Saldo negativo: %1${'$'}s): Patrimonio neto negativo (insolvencia técnica). Las obligaciones totales superan el conjunto de bienes poseídos."
 
-    override val auditFidelityTitle: String = "Referencia Fidelity"
-    override val auditFidelityPositive: String = "✅ Hito patrimonial por edad (Fidelity: %1${'$'}s del objetivo): Tu capital alcanza la referencia para tu edad %2${'$'}s. Trayectoria excelente a largo plazo."
-    override val auditFidelityNeutral: String = "ℹ️ Hito patrimonial por edad (Fidelity: %1${'$'}s del objetivo): El capital se alinea con la pauta de ahorro para tu edad %2${'$'}s."
-    override val auditFidelityNegativeInsolvent: String = "🚨 Hito patrimonial por edad (Fidelity): El capital líquido y financiero tras deudas es negativo (%1${'$'}s). El pasivo impide alcanzar la referencia %2${'$'}s."
-    override val auditFidelityNegativeLagging: String = "⚠️ Hito patrimonial por edad (Fidelity: %1${'$'}s del objetivo): Por debajo del objetivo de referencia para tu edad %2${'$'}s. Se aconseja acelerar el ritmo de ahorro."
+    override val auditFidelityTitle: String = "Evaluación de la aplicación según objetivos Fidelity"
+    override val auditFidelityPositive: String = "✅ Evaluación de la aplicación según objetivos por edad de Fidelity (%1${'$'}s del objetivo): el capital considerado alcanza el objetivo de ahorro por edad %2${'$'}s. Excelente trayectoria a largo plazo."
+    override val auditFidelityNeutral: String = "ℹ️ Evaluación de la aplicación según objetivos por edad de Fidelity (%1${'$'}s del objetivo): el capital considerado está cerca del objetivo de ahorro por edad %2${'$'}s."
+    override val auditFidelityNegativeInsolvent: String = "🚨 Evaluación de la aplicación según objetivos por edad de Fidelity: el capital considerado tras descontar las deudas no cubiertas es negativo (%1${'$'}s). Los pasivos dificultan alcanzar el objetivo de ahorro por edad %2${'$'}s."
+    override val auditFidelityNegativeLagging: String = "⚠️ Evaluación de la aplicación según objetivos por edad de Fidelity (%1${'$'}s del objetivo): el capital considerado está por debajo del objetivo de ahorro por edad %2${'$'}s. Acelerar el ahorro puede ayudar."
 
     override val auditCfsTitle: String = "Tasa de libertad financiera"
     override val auditCfsCoverage: String = "El CFS indica cuántos años de gastos puede cubrir el patrimonio neto, incluidos los inmuebles. La pestaña FIRE evalúa si puedes vivir de los ingresos del capital."
@@ -715,7 +715,7 @@ val StringsEs: AppStrings = object : AppStrings {
     override val exportCfsLine: String = "• CFS: %1${'$'}s (%2${'$'}s)"
     override val exportFireTargetCapitalLine: String = "• Capital objetivo FIRE: %1${'$'}s"
     override val exportFireTimeToRetirementLine: String = "• Plazo hasta la jubilación: %1${'$'}s"
-    override val exportFidelityLine: String = "• Referencia Fidelity: %1${'$'}s (%2${'$'}sx ingresos anuales) — %3${'$'}s del objetivo"
+    override val exportFidelityLine: String = "• Comparación de la aplicación con objetivos por edad de Fidelity: %1${'$'}s (%2${'$'}sx de los ingresos anuales) — %3${'$'}s del objetivo"
 
     // Financial Assessment Summary (FA-05)
     override val assessmentSummaryStatusAttention: String = "La situación financiera requiere atención."

@@ -357,11 +357,11 @@ val StringsRu: AppStrings = object : AppStrings {
     override val metricNetWorthAssetsFormat: (prefix: String, amount: String) -> String = { prefix, amount -> "$prefix$amount" }
     override val metricNetWorthNegativeAssetsFormat: (prefix: String, amount: String, negative: String) -> String = { prefix, amount, negative -> "$prefix$amount ($negative)" }
 
-    override val metricFidelityTitle: String = "Бенчмарк: целевые показатели по Fidelity"
+    override val metricFidelityTitle: String = "Возрастные ориентиры накоплений Fidelity"
     override val metricFidelityFormula: String = "Годовой доход * Множитель"
-    override val metricFidelityDesc: String = "Приведены контрольные точки Fidelity: 30 лет — 1x, 40 — 3x, 50 — 6x, 60 — 8x, 67 — 10x. Между точками приложение применяет линейную интерполяцию, до 25 лет используется множитель 0.5x (упрощение приложения). Сравнение ведётся с ликвидными и финансовыми активами за вычетом долгов, не покрытых недвижимостью; сама недвижимость в расчёт не входит.\n\nПример: если вам 40 лет и ваш годовой доход — 100 000, целевая сумма составляет 300 000.\n\nПримечание: Данное приложение не связано с компанией Fidelity Investments и использует исключительно открытые исследовательские ориентиры и общедоступную финансовую методологию."
+    override val metricFidelityDesc: String = "Fidelity Viewpoints публикует ориентиры пенсионных накоплений в размере годового дохода: 1x в 30 лет, 3x в 40, 6x в 50, 8x в 60 и 10x в 67 лет. Приложение линейно интерполирует значения между точками, использует 0,5x до 25 лет включительно и сохраняет 10x начиная с 67 лет. Учитываемый капитал равен сумме ликвидных и финансовых активов за вычетом max(0, обязательства − стоимость недвижимости); сама недвижимость не включается. Приложение сравнивает эту сумму с возрастным целевым ориентиром.\n\nПример: в 40 лет при годовом доходе 100 000 целевой ориентир составляет 300 000.\n\nУ приложения нет связи с Fidelity Investments; компания не спонсирует приложение и не одобряет его. Приложение использует опубликованные ориентиры как источник для сравнения и применяет собственные правила оценки и статусов."
     override val metricFidelitySubFormat: (age: Int, mult: String) -> String = { age, mult -> "Возраст: $age ${plural(age, yearPluralForms)} | Множитель: ${mult}x" }
-    override val metricFidelityProgress: String = "Прогресс к ориентиру Fidelity:"
+    override val metricFidelityProgress: String = "Сравнение с возрастным ориентиром накоплений:"
     override val metricFidelityCapitalFormat: (capital: String) -> String = { capital -> "Учитываемый капитал: $capital" }
     override val fidelityProgressRatioFormat: (String, String) -> String = { capital, target -> "($capital из $target)" }
 
@@ -671,11 +671,11 @@ val StringsRu: AppStrings = object : AppStrings {
     override val auditNetWorthNoAssets: String = "ℹ️ Чистый капитал (%1${'$'}s): Активы и обязательства отсутствуют."
     override val auditNetWorthNegative: String = "🚨 Чистый капитал (Отрицательный баланс: %1${'$'}s): Отрицательный чистый капитал (техническая неплатежеспособность). Обязательства превышают стоимость всего имеющегося имущества."
 
-    override val auditFidelityTitle: String = "Бенчмарк Fidelity"
-    override val auditFidelityPositive: String = "✅ Возрастной ориентир капитала (Бенчмарк Fidelity: %1${'$'}s от цели): Капитал достиг возрастного ориентира %2${'$'}s. Отличный задел для долгосрочного благосостояния."
-    override val auditFidelityNeutral: String = "ℹ️ Возрастной ориентир капитала (Бенчмарк Fidelity: %1${'$'}s от цели): Капитал соответствует рекомендуемым возрастным ориентирам накоплений %2${'$'}s."
-    override val auditFidelityNegativeInsolvent: String = "🚨 Возрастной ориентир капитала (Бенчмарк Fidelity): Ликвидный и финансовый капитал за вычетом долгов отрицателен (%1${'$'}s). Наличие долговой нагрузки отдаляет достижение пенсионного норматива %2${'$'}s."
-    override val auditFidelityNegativeLagging: String = "⚠️ Возрастной ориентир капитала (Бенчмарк Fidelity: %1${'$'}s от цели): Отставание от рекомендуемой возрастной планки капитала %2${'$'}s. Желательно ускорить темп капитализации."
+    override val auditFidelityTitle: String = "Оценка приложения по ориентирам Fidelity"
+    override val auditFidelityPositive: String = "✅ Оценка приложения по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал достиг возрастного ориентира накоплений %2${'$'}s. Отличный задел для долгосрочного благосостояния."
+    override val auditFidelityNeutral: String = "ℹ️ Оценка приложения по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал близок к возрастному ориентиру накоплений %2${'$'}s."
+    override val auditFidelityNegativeInsolvent: String = "🚨 Оценка приложения по возрастным ориентирам Fidelity: учитываемый капитал после вычета непокрытых долгов отрицателен (%1${'$'}s). Обязательства мешают достичь возрастного ориентира накоплений %2${'$'}s."
+    override val auditFidelityNegativeLagging: String = "⚠️ Оценка приложения по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал ниже возрастного ориентира накоплений %2${'$'}s. Ускорение накоплений может помочь."
 
     override val auditCfsTitle: String = "Коэффициент финансовой свободы"
     override val auditCfsCoverage: String = "КФС показывает, сколько годовых расходов покрывает чистый капитал с учётом недвижимости. Готовность жить на доход от капитала оценивает вкладка FIRE."
@@ -718,7 +718,7 @@ val StringsRu: AppStrings = object : AppStrings {
     override val exportCfsLine: String = "• КФС: %1${'$'}s (%2${'$'}s)"
     override val exportFireTargetCapitalLine: String = "• Капитал для FIRE: %1${'$'}s"
     override val exportFireTimeToRetirementLine: String = "• Срок до пенсии FIRE: %1${'$'}s"
-    override val exportFidelityLine: String = "• Бенчмарк Fidelity: %1${'$'}s (%2${'$'}sx годового дохода) — %3${'$'}s от цели"
+    override val exportFidelityLine: String = "• Сравнение приложения с возрастными ориентирами Fidelity: %1${'$'}s (%2${'$'}sx годового дохода) — %3${'$'}s от цели"
 
     // Financial Assessment Summary (FA-05)
     override val assessmentSummaryStatusAttention: String = "Финансовое состояние требует внимания."

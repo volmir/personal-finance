@@ -453,12 +453,12 @@ class FinancialMetricEvaluatorTest {
     @Test
     fun testFidelityDescriptionFootnoteLocalization() {
         val ruStrings = getAppStrings(AppLanguage.RU)
-        assertTrue(ruStrings.metricFidelityDesc.contains("не связано с компанией Fidelity Investments"))
-        assertTrue(ruStrings.metricFidelityDesc.contains("открытые исследовательские ориентиры"))
+        assertTrue(ruStrings.metricFidelityDesc.contains("нет связи с Fidelity Investments"))
+        assertTrue(ruStrings.metricFidelityDesc.contains("опубликованные ориентиры как источник для сравнения"))
 
         val enStrings = getAppStrings(AppLanguage.EN)
-        assertTrue(enStrings.metricFidelityDesc.contains("not affiliated with or endorsed by Fidelity Investments"))
-        assertTrue(enStrings.metricFidelityDesc.contains("publicly available research milestones"))
+        assertTrue(enStrings.metricFidelityDesc.contains("no affiliation with Fidelity Investments"))
+        assertTrue(enStrings.metricFidelityDesc.contains("uses the published milestones as a reference"))
     }
 
     @Test

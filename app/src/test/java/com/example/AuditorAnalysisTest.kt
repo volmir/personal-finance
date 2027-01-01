@@ -379,12 +379,12 @@ class AuditorAnalysisTest {
         val metrics = FinanceCalculator.calculate(input, today = today)
         assertEquals(100.0, metrics.fidelityPercent, 0.0)
         val descriptions = mapOf(
-            AppLanguage.RU to "Капитал достиг возрастного ориентира",
-            AppLanguage.EN to "Capital meets the benchmark for your age",
-            AppLanguage.DE to "Das Kapital erreicht den Richtwert für Ihr Alter",
-            AppLanguage.FR to "Votre capital atteint le repère pour votre âge",
-            AppLanguage.IT to "Il capitale raggiunge il riferimento per la tua età",
-            AppLanguage.ES to "Tu capital alcanza la referencia para tu edad"
+            AppLanguage.RU to "учитываемый капитал достиг возрастного ориентира накоплений",
+            AppLanguage.EN to "Eligible capital meets the age-based savings target",
+            AppLanguage.DE to "Das berücksichtigte Kapital erreicht das altersbezogene Sparziel",
+            AppLanguage.FR to "le capital pris en compte atteint le repère d’épargne lié à l’âge",
+            AppLanguage.IT to "il capitale considerato raggiunge l’obiettivo di risparmio per età",
+            AppLanguage.ES to "el capital considerado alcanza el objetivo de ahorro por edad"
         )
         for ((lang, description) in descriptions) {
             val item = AuditorAnalysisGenerator.generate(input, metrics, lang).positive.single { it.id == "fidelity" }
@@ -409,7 +409,7 @@ class AuditorAnalysisTest {
 
         assertTrue(metrics.fidelityCapital < 0.0)
         assertEquals(AuditIndicatorStatus.NEGATIVE, fidelity.status)
-        assertTrue(fidelity.text.contains("Ликвидный и финансовый капитал за вычетом долгов отрицателен"))
+        assertTrue(fidelity.text.contains("учитываемый капитал после вычета непокрытых долгов отрицателен"))
     }
 
     @Test
