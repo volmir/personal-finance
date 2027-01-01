@@ -196,7 +196,12 @@ object FinanceCalculator {
         )
     }
 
-    fun calculateAge(birthDateStr: String, today: LocalDate = LocalDate.now()): Int? {
+    fun calculateAge(birthDateStr: String, today: LocalDate = LocalDate.now()): Int? =
+        validateBirthDate(birthDateStr, today)?.age
+
+    internal data class ValidatedBirthDate(val date: LocalDate, val age: Int)
+
+    internal fun validateBirthDate(birthDateStr: String, today: LocalDate): ValidatedBirthDate? {
         return try {
             val trimmed = birthDateStr.trim()
             val formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd")
@@ -209,7 +214,7 @@ object FinanceCalculator {
             }
             val period = Period.between(birthDate, today)
             val computedAge = period.years
-            if (computedAge in 0..120) computedAge else null
+            if (computedAge in 0..120) ValidatedBirthDate(birthDate, computedAge) else null
         } catch (_: Exception) {
             null
         }
