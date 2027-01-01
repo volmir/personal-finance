@@ -687,11 +687,11 @@ val StringsDe: AppStrings = object : AppStrings {
     override val auditNetWorthNoAssets: String = "ℹ️ Reinvermögen (%1${'$'}s): Es sind weder Vermögen noch Verbindlichkeiten erfasst."
     override val auditNetWorthNegative: String = "🚨 Reinvermögen (Negativer Saldo: %1${'$'}s): Negatives Reinvermögen. Gesamtverbindlichkeiten übersteigen alle vorhandenen Vermögenswerte."
 
-    override val auditFidelityTitle: String = "App-Bewertung anhand der Fidelity-Altersziele"
-    override val auditFidelityPositive: String = "✅ App-Bewertung anhand der Fidelity-Altersziele (%1${'$'}s des Ziels): Das berücksichtigte Kapital erreicht das altersbezogene Sparziel %2${'$'}s. Ausgezeichnete langfristige Entwicklung."
-    override val auditFidelityNeutral: String = "ℹ️ App-Bewertung anhand der Fidelity-Altersziele (%1${'$'}s des Ziels): Das berücksichtigte Kapital liegt nahe am altersbezogenen Sparziel %2${'$'}s."
-    override val auditFidelityNegativeInsolvent: String = "🚨 App-Bewertung anhand der Fidelity-Altersziele: Das berücksichtigte Kapital nach Abzug ungedeckter Schulden ist negativ (%1${'$'}s). Verbindlichkeiten erschweren das Erreichen des altersbezogenen Sparziels %2${'$'}s."
-    override val auditFidelityNegativeLagging: String = "⚠️ App-Bewertung anhand der Fidelity-Altersziele (%1${'$'}s des Ziels): Das berücksichtigte Kapital liegt unter dem altersbezogenen Sparziel %2${'$'}s. Mehr zu sparen kann helfen."
+    override val auditFidelityTitle: String = "Bewertung anhand der Fidelity-Altersziele"
+    override val auditFidelityPositive: String = "✅ Bewertung anhand der Fidelity-Altersziele (%1${'$'}s des Ziels): Das berücksichtigte Kapital erreicht das altersbezogene Sparziel %2${'$'}s. Ausgezeichnete langfristige Entwicklung."
+    override val auditFidelityNeutral: String = "ℹ️ Bewertung anhand der Fidelity-Altersziele (%1${'$'}s des Ziels): Das berücksichtigte Kapital liegt nahe am altersbezogenen Sparziel %2${'$'}s."
+    override val auditFidelityNegativeInsolvent: String = "🚨 Bewertung anhand der Fidelity-Altersziele: Das berücksichtigte Kapital nach Abzug ungedeckter Schulden ist negativ (%1${'$'}s). Verbindlichkeiten erschweren das Erreichen des altersbezogenen Sparziels %2${'$'}s."
+    override val auditFidelityNegativeLagging: String = "⚠️ Bewertung anhand der Fidelity-Altersziele (%1${'$'}s des Ziels): Das berücksichtigte Kapital liegt unter dem altersbezogenen Sparziel %2${'$'}s. Mehr zu sparen kann helfen."
 
     override val auditCfsTitle: String = "Finanzielle Freiheitsquote"
     override val auditCfsCoverage: String = "Der CFS zeigt, für wie viele Jahre das Reinvermögen einschließlich Immobilien die Ausgaben deckt."
@@ -742,7 +742,7 @@ val StringsDe: AppStrings = object : AppStrings {
     override val exportCfsLine: String = "• CFS: %1${'$'}s (%2${'$'}s)"
     override val exportFireTargetCapitalLine: String = "• FIRE-Zielkapital: %1${'$'}s"
     override val exportFireTimeToRetirementLine: String = "• Zeit bis zum Ruhestand: %1${'$'}s"
-    override val exportFidelityLine: String = "• App-Vergleich mit den Fidelity-Alterszielen: %1${'$'}s (%2${'$'}sx Jahreseinkommen) — %3${'$'}s des Ziels"
+    override val exportFidelityLine: String = "• Vergleich mit den Fidelity-Alterszielen: %1${'$'}s (%2${'$'}sx Jahreseinkommen) — %3${'$'}s des Ziels"
 
     // Financial Assessment Summary (FA-05)
     override val assessmentSummaryStatusAttention: String = "Die finanzielle Lage erfordert Aufmerksamkeit."

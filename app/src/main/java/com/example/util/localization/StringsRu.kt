@@ -690,11 +690,11 @@ val StringsRu: AppStrings = object : AppStrings {
     override val auditNetWorthNoAssets: String = "ℹ️ Чистый капитал (%1${'$'}s): Активы и обязательства отсутствуют."
     override val auditNetWorthNegative: String = "🚨 Чистый капитал (Отрицательный баланс: %1${'$'}s): Отрицательный чистый капитал (техническая неплатежеспособность). Обязательства превышают стоимость всего имеющегося имущества."
 
-    override val auditFidelityTitle: String = "Оценка приложения по ориентирам Fidelity"
-    override val auditFidelityPositive: String = "✅ Оценка приложения по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал достиг возрастного ориентира накоплений %2${'$'}s. Отличный задел для долгосрочного благосостояния."
-    override val auditFidelityNeutral: String = "ℹ️ Оценка приложения по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал близок к возрастному ориентиру накоплений %2${'$'}s."
-    override val auditFidelityNegativeInsolvent: String = "🚨 Оценка приложения по возрастным ориентирам Fidelity: учитываемый капитал после вычета непокрытых долгов отрицателен (%1${'$'}s). Обязательства мешают достичь возрастного ориентира накоплений %2${'$'}s."
-    override val auditFidelityNegativeLagging: String = "⚠️ Оценка приложения по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал ниже возрастного ориентира накоплений %2${'$'}s. Ускорение накоплений может помочь."
+    override val auditFidelityTitle: String = "Оценка по ориентирам Fidelity"
+    override val auditFidelityPositive: String = "✅ Оценка по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал достиг возрастного ориентира накоплений %2${'$'}s. Отличный задел для долгосрочного благосостояния."
+    override val auditFidelityNeutral: String = "ℹ️ Оценка по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал близок к возрастному ориентиру накоплений %2${'$'}s."
+    override val auditFidelityNegativeInsolvent: String = "🚨 Оценка по возрастным ориентирам Fidelity: учитываемый капитал после вычета непокрытых долгов отрицателен (%1${'$'}s). Обязательства мешают достичь возрастного ориентира накоплений %2${'$'}s."
+    override val auditFidelityNegativeLagging: String = "⚠️ Оценка по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал ниже возрастного ориентира накоплений %2${'$'}s. Ускорение накоплений может помочь."
 
     override val auditCfsTitle: String = "Коэффициент финансовой свободы"
     override val auditCfsCoverage: String = "КФС показывает, сколько годовых расходов покрывает чистый капитал с учётом недвижимости."
@@ -745,7 +745,7 @@ val StringsRu: AppStrings = object : AppStrings {
     override val exportCfsLine: String = "• КФС: %1${'$'}s (%2${'$'}s)"
     override val exportFireTargetCapitalLine: String = "• Капитал для FIRE: %1${'$'}s"
     override val exportFireTimeToRetirementLine: String = "• Срок до пенсии FIRE: %1${'$'}s"
-    override val exportFidelityLine: String = "• Сравнение приложения с возрастными ориентирами Fidelity: %1${'$'}s (%2${'$'}sx годового дохода) — %3${'$'}s от цели"
+    override val exportFidelityLine: String = "• Сравнение с возрастными ориентирами Fidelity: %1${'$'}s (%2${'$'}sx годового дохода) — %3${'$'}s от цели"
 
     // Financial Assessment Summary (FA-05)
     override val assessmentSummaryStatusAttention: String = "Финансовое состояние требует внимания."

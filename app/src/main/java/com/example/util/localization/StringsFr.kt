@@ -687,11 +687,11 @@ val StringsFr: AppStrings = object : AppStrings {
     override val auditNetWorthNoAssets: String = "ℹ️ Valeur nette (%1${'$'}s) : Aucun actif ni passif n’est déclaré."
     override val auditNetWorthNegative: String = "🚨 Valeur nette (Solde négatif : %1${'$'}s) : Valeur nette négative (situation de déficit). L'ensemble des dettes excède les biens possédés."
 
-    override val auditFidelityTitle: String = "Évaluation de l’application selon les repères Fidelity"
-    override val auditFidelityPositive: String = "✅ Évaluation de l’application selon les repères d’âge Fidelity (%1${'$'}s de la cible) : le capital pris en compte atteint le repère d’épargne lié à l’âge %2${'$'}s. Excellente trajectoire à long terme."
-    override val auditFidelityNeutral: String = "ℹ️ Évaluation de l’application selon les repères d’âge Fidelity (%1${'$'}s de la cible) : le capital pris en compte est proche du repère d’épargne lié à l’âge %2${'$'}s."
-    override val auditFidelityNegativeInsolvent: String = "🚨 Évaluation de l’application selon les repères d’âge Fidelity : le capital pris en compte après déduction des dettes non couvertes est négatif (%1${'$'}s). Les passifs freinent l’atteinte du repère d’épargne lié à l’âge %2${'$'}s."
-    override val auditFidelityNegativeLagging: String = "⚠️ Évaluation de l’application selon les repères d’âge Fidelity (%1${'$'}s de la cible) : le capital pris en compte est inférieur au repère d’épargne lié à l’âge %2${'$'}s. Accélérer l’épargne peut aider."
+    override val auditFidelityTitle: String = "Évaluation selon les repères Fidelity"
+    override val auditFidelityPositive: String = "✅ Évaluation selon les repères d’âge Fidelity (%1${'$'}s de la cible) : le capital pris en compte atteint le repère d’épargne lié à l’âge %2${'$'}s. Excellente trajectoire à long terme."
+    override val auditFidelityNeutral: String = "ℹ️ Évaluation selon les repères d’âge Fidelity (%1${'$'}s de la cible) : le capital pris en compte est proche du repère d’épargne lié à l’âge %2${'$'}s."
+    override val auditFidelityNegativeInsolvent: String = "🚨 Évaluation selon les repères d’âge Fidelity : le capital pris en compte après déduction des dettes non couvertes est négatif (%1${'$'}s). Les passifs freinent l’atteinte du repère d’épargne lié à l’âge %2${'$'}s."
+    override val auditFidelityNegativeLagging: String = "⚠️ Évaluation selon les repères d’âge Fidelity (%1${'$'}s de la cible) : le capital pris en compte est inférieur au repère d’épargne lié à l’âge %2${'$'}s. Accélérer l’épargne peut aider."
 
     override val auditCfsTitle: String = "Taux de liberté financière"
     override val auditCfsCoverage: String = "Le CFS indique combien d’années de dépenses le patrimoine net, immobilier compris, peut couvrir."
@@ -742,7 +742,7 @@ val StringsFr: AppStrings = object : AppStrings {
     override val exportCfsLine: String = "• CFS : %1${'$'}s (%2${'$'}s)"
     override val exportFireTargetCapitalLine: String = "• Capital FIRE cible : %1${'$'}s"
     override val exportFireTimeToRetirementLine: String = "• Temps jusqu'à la retraite : %1${'$'}s"
-    override val exportFidelityLine: String = "• Comparaison de l’application aux repères d’âge Fidelity : %1${'$'}s (%2${'$'}sx du revenu annuel) — %3${'$'}s de la cible"
+    override val exportFidelityLine: String = "• Comparaison aux repères d’âge Fidelity : %1${'$'}s (%2${'$'}sx du revenu annuel) — %3${'$'}s de la cible"
 
     // Financial Assessment Summary (FA-05)
     override val assessmentSummaryStatusAttention: String = "La situation financière nécessite une attention particulière."
