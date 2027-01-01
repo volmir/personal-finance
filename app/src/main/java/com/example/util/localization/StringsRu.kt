@@ -367,7 +367,7 @@ val StringsRu: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Коэффициент финансовой свободы"
     override val metricCfsFormula: String = "(Чистый капитал, включая недвижимость / Годовые расходы)"
-    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Чистый капитал — все активы, включая недвижимость, за вычетом всех долгов. При положительных расходах КФС показывает, сколько годовых расходов покрывает разница между всеми активами и долгами. Готовность жить на доход от капитала оценивается на вкладке FIRE.\n\n• КФС < $debt — чистый капитал ниже нуля\n• КФС >= $debt и < $buffer — ниже порога резерва\n• КФС >= $buffer и < $neutral — между порогами резерва и следующего уровня\n• КФС >= $neutral и < $positive — между средними порогами\n• КФС >= $positive и < $stability — между верхними средними порогами\n• КФС >= $stability и < $independence — ниже наивысшего порога\n• КФС >= $independence — порог КФС достигнут" }
+    override val metricCfsIntro: String = "Чистый капитал — все активы, включая недвижимость, за вычетом всех долгов. При положительных расходах КФС показывает, сколько годовых расходов покрывает разница между всеми активами и долгами. Готовность жить на доход от капитала оценивается на вкладке FIRE."
 
     override val metricRealReturnTitle: String = "Реальная доходность капитала, %"
     override val metricRealReturnFormula: String = "(1 + Номинальная доходность) / (1 + Инфляция) - 1"
@@ -616,13 +616,13 @@ val StringsRu: AppStrings = object : AppStrings {
     override val shareScoreReportTitle: String = "📊 Финансовый отчет и аудит капитала:"
 
     // CFS Stage descriptions
-    override val cfsStageDebt: (String) -> String = { debt -> "КФС < $debt — Чистый капитал ниже нуля" }
-    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "КФС >= $debt и < $buffer — Ниже порога резерва" }
-    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "КФС >= $buffer и < $neutral — Между порогами резерва и следующего уровня" }
-    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "КФС >= $neutral и < $positive — Между средними порогами" }
-    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "КФС >= $positive и < $stability — Между верхними средними порогами" }
-    override val cfsStageStability: (String, String) -> String = { stability, independence -> "КФС >= $stability и < $independence — Ниже наивысшего порога" }
-    override val cfsStageIndependence: (String) -> String = { independence -> "КФС >= $independence — Порог КФС достигнут" }
+    override val cfsStageDebt: (String) -> String = { debt -> "КФС < $debt — Долги превышают стоимость всех активов" }
+    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "КФС >= $debt и < $buffer — Чистый капитал меньше расходов за полгода" }
+    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "КФС >= $buffer и < $neutral — Чистый капитал соответствует расходам за период от полугода до $neutral лет" }
+    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "КФС >= $neutral и < $positive — Чистый капитал соответствует расходам за $neutral–$positive лет" }
+    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "КФС >= $positive и < $stability — Чистый капитал соответствует расходам за $positive–$stability лет" }
+    override val cfsStageStability: (String, String) -> String = { stability, independence -> "КФС >= $stability и < $independence — Чистый капитал соответствует расходам за $stability–$independence лет" }
+    override val cfsStageIndependence: (String) -> String = { independence -> "КФС >= $independence — Чистый капитал соответствует расходам за $independence лет или больше" }
 
     // Auditor Opinion Share Text
     override val auditShareHeaderTitle: String = "📋 АУДИТОРСКОЕ ЗАКЛЮЧЕНИЕ ПО ВСЕМ ПОКАЗАТЕЛЯМ"
@@ -678,7 +678,15 @@ val StringsRu: AppStrings = object : AppStrings {
     override val auditFidelityNegativeLagging: String = "⚠️ Оценка приложения по возрастным ориентирам Fidelity (%1${'$'}s от цели): учитываемый капитал ниже возрастного ориентира накоплений %2${'$'}s. Ускорение накоплений может помочь."
 
     override val auditCfsTitle: String = "Коэффициент финансовой свободы"
-    override val auditCfsCoverage: String = "КФС показывает, сколько годовых расходов покрывает чистый капитал с учётом недвижимости. Готовность жить на доход от капитала оценивает вкладка FIRE."
+    override val auditCfsCoverage: String = "КФС показывает, сколько годовых расходов покрывает чистый капитал с учётом недвижимости."
+    override val auditCfsDebt: String = "Долги превышают стоимость всех активов, включая недвижимость."
+    override val auditCfsZero: String = "Ваш чистый капитал с учётом недвижимости равен нулю."
+    override val auditCfsLessThanMonth: String = "Ваш чистый капитал с учётом недвижимости меньше суммы ваших текущих расходов за месяц."
+    override val auditCfsEquivalent: (String, Boolean) -> String = { duration, approximate ->
+        "Ваш чистый капитал с учётом недвижимости равен сумме ваших текущих расходов${if (approximate) " примерно" else ""} за $duration."
+    }
+    override val auditCfsDurationSeparator: String = " и "
+    override val auditCfsFire: String = "Готовность жить на доход от капитала оценивается на вкладке FIRE."
 
     override val auditRealReturnTitle: String = "Реальная доходность капитала"
     override val auditRealReturnPositive: String = "✅ Реальная доходность капитала (+%1${'$'}s): При введённых допущениях доходность выше инфляции (%2${'$'}s против %3${'$'}s). Покупательная способность капитала в прогнозе растёт."

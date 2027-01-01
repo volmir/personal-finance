@@ -365,7 +365,7 @@ val StringsFr: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Taux de liberté financière (CFS)"
     override val metricCfsFormula: String = "(Patrimoine net, immobilier inclus / Dépenses annuelles)"
-    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Le patrimoine net correspond à tous les actifs, immobilier compris, moins toutes les dettes. Lorsque les dépenses sont positives, le CFS indique combien d’années de dépenses la différence entre tous les actifs et les dettes peut couvrir. La capacité à vivre des revenus du capital est évaluée dans l’onglet FIRE.\n\n• CFS < $debt — Patrimoine net inférieur à zéro\n• CFS >= $debt et < $buffer — Sous le seuil de réserve\n• CFS >= $buffer et < $neutral — Entre le seuil de réserve et le suivant\n• CFS >= $neutral et < $positive — Entre les seuils intermédiaires\n• CFS >= $positive et < $stability — Entre les seuils intermédiaires supérieurs\n• CFS >= $stability et < $independence — Sous le seuil le plus élevé\n• CFS >= $independence — Le seuil du CFS est atteint" }
+    override val metricCfsIntro: String = "Le patrimoine net correspond à tous les actifs, immobilier compris, moins toutes les dettes. Lorsque les dépenses sont positives, le CFS indique combien d’années de dépenses la différence entre tous les actifs et les dettes peut couvrir. La capacité à vivre des revenus du capital est évaluée dans l’onglet FIRE."
 
     override val metricRealReturnTitle: String = "Rendement réel du capital, %"
     override val metricRealReturnFormula: String = "(1 + Rendement nominal) / (1 + Inflation) - 1"
@@ -613,13 +613,13 @@ val StringsFr: AppStrings = object : AppStrings {
     override val shareScoreReportTitle: String = "📊 Rapport Financier & Audit du Capital :"
 
     // CFS Stage descriptions
-    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Patrimoine net négatif" }
-    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt et < $buffer — Sous le seuil de réserve" }
-    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer et < $neutral — Entre le seuil de réserve et le suivant" }
-    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral et < $positive — Entre les seuils intermédiaires" }
-    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive et < $stability — Entre les seuils intermédiaires supérieurs" }
-    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability et < $independence — Sous le seuil le plus élevé" }
-    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Le seuil du CFS est atteint" }
+    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Les dettes dépassent la valeur de tous les actifs" }
+    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt et < $buffer — Le patrimoine net est inférieur à six mois de dépenses" }
+    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer et < $neutral — Le patrimoine net équivaut aux dépenses pour une durée de six mois à $neutral ans" }
+    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral et < $positive — Le patrimoine net équivaut aux dépenses pour une durée de $neutral à $positive ans" }
+    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive et < $stability — Le patrimoine net équivaut aux dépenses pour une durée de $positive à $stability ans" }
+    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability et < $independence — Le patrimoine net équivaut aux dépenses pour une durée de $stability à $independence ans" }
+    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Le patrimoine net équivaut à au moins $independence ans de dépenses" }
 
     // Auditor Opinion Share Text
     override val auditShareHeaderTitle: String = "📋 AVIS DE L'AUDITEUR SUR L'ENSEMBLE DES INDICATEURS"
@@ -675,7 +675,15 @@ val StringsFr: AppStrings = object : AppStrings {
     override val auditFidelityNegativeLagging: String = "⚠️ Évaluation de l’application selon les repères d’âge Fidelity (%1${'$'}s de la cible) : le capital pris en compte est inférieur au repère d’épargne lié à l’âge %2${'$'}s. Accélérer l’épargne peut aider."
 
     override val auditCfsTitle: String = "Taux de liberté financière"
-    override val auditCfsCoverage: String = "Le CFS indique combien d’années de dépenses le patrimoine net, immobilier compris, peut couvrir. L’onglet FIRE évalue la possibilité de vivre des revenus du capital."
+    override val auditCfsCoverage: String = "Le CFS indique combien d’années de dépenses le patrimoine net, immobilier compris, peut couvrir."
+    override val auditCfsDebt: String = "Les dettes dépassent la valeur de tous les actifs, immobilier compris."
+    override val auditCfsZero: String = "Votre patrimoine net, immobilier compris, est nul."
+    override val auditCfsLessThanMonth: String = "Votre patrimoine net, immobilier compris, est inférieur à un mois de vos dépenses actuelles."
+    override val auditCfsEquivalent: (String, Boolean) -> String = { duration, approximate ->
+        "Votre patrimoine net, immobilier compris, équivaut à vos dépenses actuelles sur ${if (approximate) "environ " else ""}$duration."
+    }
+    override val auditCfsDurationSeparator: String = " et "
+    override val auditCfsFire: String = "L’onglet FIRE évalue la possibilité de vivre des revenus du capital."
 
     override val auditRealReturnTitle: String = "Rendement réel du capital"
     override val auditRealReturnPositive: String = "✅ Rendement réel du capital (+%1${'$'}s) : Selon les hypothèses saisies, le rendement dépasse l’inflation (%2${'$'}s contre %3${'$'}s). Le pouvoir d’achat augmente dans la projection."

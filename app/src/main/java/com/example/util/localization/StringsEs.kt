@@ -365,7 +365,7 @@ val StringsEs: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Tasa de libertad financiera (CFS)"
     override val metricCfsFormula: String = "(Patrimonio neto incluidos inmuebles / Gastos anuales)"
-    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "El patrimonio neto comprende todos los activos, incluidos los inmuebles, menos todas las deudas. Cuando los gastos son positivos, el CFS indica cuántos años de gastos puede cubrir la diferencia entre todos los activos y las deudas. La posibilidad de vivir de los ingresos del capital se evalúa en la pestaña FIRE.\n\n• CFS < $debt — Patrimonio neto inferior a cero\n• CFS >= $debt y < $buffer — Por debajo del umbral de reserva\n• CFS >= $buffer y < $neutral — Entre el umbral de reserva y el siguiente\n• CFS >= $neutral y < $positive — Entre los umbrales intermedios\n• CFS >= $positive y < $stability — Entre los umbrales intermedios superiores\n• CFS >= $stability y < $independence — Por debajo del umbral más alto\n• CFS >= $independence — Se ha alcanzado el umbral del CFS" }
+    override val metricCfsIntro: String = "El patrimonio neto comprende todos los activos, incluidos los inmuebles, menos todas las deudas. Cuando los gastos son positivos, el CFS indica cuántos años de gastos puede cubrir la diferencia entre todos los activos y las deudas. La posibilidad de vivir de los ingresos del capital se evalúa en la pestaña FIRE."
 
     override val metricRealReturnTitle: String = "Rentabilidad real del capital, %"
     override val metricRealReturnFormula: String = "(1 + Rentabilidad nominal) / (1 + Inflación) - 1"
@@ -613,13 +613,13 @@ val StringsEs: AppStrings = object : AppStrings {
     override val shareScoreReportTitle: String = "📊 Informe Financiero & Auditoría de Capital:"
 
     // CFS Stage descriptions
-    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Patrimonio neto negativo" }
-    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt y < $buffer — Por debajo del umbral de reserva" }
-    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer y < $neutral — Entre el umbral de reserva y el siguiente" }
-    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral y < $positive — Entre los umbrales intermedios" }
-    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive y < $stability — Entre los umbrales intermedios superiores" }
-    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability y < $independence — Por debajo del umbral más alto" }
-    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Se ha alcanzado el umbral del CFS" }
+    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Las deudas superan el valor de todos los activos" }
+    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt y < $buffer — El patrimonio neto es inferior a los gastos de seis meses" }
+    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer y < $neutral — El patrimonio neto equivale a los gastos de un periodo de seis meses a $neutral años" }
+    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral y < $positive — El patrimonio neto equivale a los gastos de un periodo de $neutral a $positive años" }
+    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive y < $stability — El patrimonio neto equivale a los gastos de un periodo de $positive a $stability años" }
+    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability y < $independence — El patrimonio neto equivale a los gastos de un periodo de $stability a $independence años" }
+    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — El patrimonio neto equivale a los gastos de $independence años o más" }
 
     // Auditor Opinion Share Text
     override val auditShareHeaderTitle: String = "📋 DICTAMEN DEL AUDITOR SOBRE TODOS LOS INDICADORES"
@@ -675,7 +675,15 @@ val StringsEs: AppStrings = object : AppStrings {
     override val auditFidelityNegativeLagging: String = "⚠️ Evaluación de la aplicación según objetivos por edad de Fidelity (%1${'$'}s del objetivo): el capital considerado está por debajo del objetivo de ahorro por edad %2${'$'}s. Acelerar el ahorro puede ayudar."
 
     override val auditCfsTitle: String = "Tasa de libertad financiera"
-    override val auditCfsCoverage: String = "El CFS indica cuántos años de gastos puede cubrir el patrimonio neto, incluidos los inmuebles. La pestaña FIRE evalúa si puedes vivir de los ingresos del capital."
+    override val auditCfsCoverage: String = "El CFS indica cuántos años de gastos puede cubrir el patrimonio neto, incluidos los inmuebles."
+    override val auditCfsDebt: String = "Las deudas superan el valor de todos los activos, incluidos los inmuebles."
+    override val auditCfsZero: String = "Tu patrimonio neto, incluidos los inmuebles, es cero."
+    override val auditCfsLessThanMonth: String = "Tu patrimonio neto, incluidos los inmuebles, es inferior a tus gastos actuales de un mes."
+    override val auditCfsEquivalent: (String, Boolean) -> String = { duration, approximate ->
+        "Tu patrimonio neto, incluidos los inmuebles, equivale a tus gastos actuales de ${if (approximate) "aproximadamente " else ""}$duration."
+    }
+    override val auditCfsDurationSeparator: String = " y "
+    override val auditCfsFire: String = "La pestaña FIRE evalúa si puedes vivir de los ingresos del capital."
 
     override val auditRealReturnTitle: String = "Rentabilidad real del capital"
     override val auditRealReturnPositive: String = "✅ Rentabilidad real (+%1${'$'}s): Con los supuestos introducidos, la rentabilidad supera la inflación (%2${'$'}s frente al %3${'$'}s). El poder adquisitivo aumenta en la proyección."

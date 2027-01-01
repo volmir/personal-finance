@@ -15,7 +15,7 @@ MODELLO E SCENARI
 
 FIRE usa un rendimento reale costante e il valore attuale delle spese future. Il capitale iniziale è dato dalle attività liquide e finanziarie meno i debiti non coperti dai beni. Il grafico mostra il disavanzo come capitale netto disponibile negativo. I beni stessi sono esclusi dal capitale investibile. Non si usano la regola del 4% né il Trinity Study.
 
-Il CFS indica per quanti anni il patrimonio netto, immobili compresi, può coprire le spese. La scheda FIRE valuta la possibilità di vivere dei redditi del capitale. Un CFS neutro può coesistere con un punteggio complessivo verde.
+Il CFS indica per quanti anni il patrimonio netto, immobili compresi, può coprire le spese. L’analisi mostra questa durata in anni e mesi. La scheda FIRE valuta la possibilità di vivere dei redditi del capitale. Un CFS neutro può coesistere con un punteggio complessivo verde.
 
 Gli scenari comprendono aumenti salariali, variazioni di mercato e spese, eredità, vendita di beni, perdita del lavoro e costi temporanei di mutuo, auto o persone a carico. In caso di perdita del lavoro prima di FIRE, il reddito si interrompe per 12 mesi e poi riprende. Le spese continuano. Il reddito perso e le rate dei prestiti tengono conto dell’aumento salariale. Eredità, limite di vendita e grandi spese una tantum usano il reddito iniziale. La vendita non supera il valore del bene né 20 redditi mensili. Le spese una tantum non coperte diventano debiti aggiuntivi.
 

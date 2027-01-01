@@ -13,6 +13,8 @@ import com.example.util.localization.AppStrings
 import com.example.util.localization.assessmentCoverageExplanation
 import com.example.util.localization.getAppStrings
 import java.util.Locale
+import kotlin.math.abs
+import kotlin.math.round
 
 typealias AuditIndicatorStatus = com.example.domain.model.AuditIndicatorStatus
 
@@ -420,7 +422,7 @@ object AuditorAnalysisGenerator {
                 id = CFS,
                 title = strings.auditCfsTitle,
                 status = cfsStatus,
-                text = "$cfsIcon ${formatCfsDescription(cfs, lang, strings)}",
+                text = "$cfsIcon ${formatCfsAuditDescription(cfs, strings)}",
                 displayValue = Formatters.formatRatio(cfs, lang)
             )
         } else {
@@ -570,8 +572,34 @@ object AuditorAnalysisGenerator {
         return if (debtRatio == Double.POSITIVE_INFINITY) "$ratio (${strings.exportDebtWithoutAssets})" else ratio
     }
 
+    private fun formatCfsAuditDescription(cfs: Double, strings: AppStrings): String {
+        val description = when {
+            cfs < 0.0 -> strings.auditCfsDebt
+            cfs == 0.0 -> strings.auditCfsZero
+            else -> {
+                val months = cfs * 12
+                val nearestMonth = round(months)
+                // Убираем погрешность преобразования на границе целого месяца.
+                val exact = abs(months - nearestMonth) <= Math.ulp(months)
+                val wholeMonths = (if (exact) nearestMonth else months).toLong()
+                if (wholeMonths == 0L) {
+                    strings.auditCfsLessThanMonth
+                } else {
+                    val years = wholeMonths / 12
+                    val remainingMonths = wholeMonths % 12
+                    val duration = buildList {
+                        if (years > 0) add(strings.formatCount(years, strings.yearPluralForms))
+                        if (remainingMonths > 0) add(strings.formatCount(remainingMonths, strings.monthPluralForms))
+                    }.joinToString(strings.auditCfsDurationSeparator)
+                    strings.auditCfsEquivalent(duration, !exact)
+                }
+            }
+        }
+        return "$description ${strings.auditCfsFire}"
+    }
+
     private fun formatCfsDescription(cfs: Double, lang: AppLanguage, strings: AppStrings): String =
-        "${FinancialMetricEvaluator.getCfsStageDescription(cfs, lang)}. ${strings.auditCfsCoverage}"
+        "${FinancialMetricEvaluator.getCfsStageDescription(cfs, lang)}. ${strings.auditCfsCoverage} ${strings.auditCfsFire}"
 
     private fun formatFireTimeLine(metrics: CalculatedMetrics, lang: AppLanguage, strings: AppStrings): String {
         val status = metrics.fireStatus

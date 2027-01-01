@@ -170,13 +170,13 @@ class LocalizationReleaseTextTest {
             FinancialMetricEvaluator.CFS_NEUTRAL_THRESHOLD, FinancialMetricEvaluator.CFS_POSITIVE_THRESHOLD,
             FinancialMetricEvaluator.CFS_THRESHOLD_STABILITY, FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE
         )
-        val reachedThreshold = mapOf(
-            AppLanguage.RU to "Порог КФС достигнут",
-            AppLanguage.EN to "The CFS threshold has been reached",
-            AppLanguage.DE to "Der CFS-Schwellenwert ist erreicht",
-            AppLanguage.FR to "Le seuil du CFS est atteint",
-            AppLanguage.IT to "La soglia del CFS è raggiunta",
-            AppLanguage.ES to "Se ha alcanzado el umbral del CFS"
+        val expensesAtTop = mapOf(
+            AppLanguage.RU to "Чистый капитал соответствует расходам за 30 лет или больше",
+            AppLanguage.EN to "Net worth equals at least 30 years of expenses",
+            AppLanguage.DE to "Das Nettovermögen entspricht den Ausgaben für mindestens 30 Jahre",
+            AppLanguage.FR to "Le patrimoine net équivaut à au moins 30 ans de dépenses",
+            AppLanguage.IT to "Il patrimonio netto equivale alle spese di almeno 30 anni",
+            AppLanguage.ES to "El patrimonio neto equivale a los gastos de 30 años o más"
         )
         for ((lang, conjunction) in conjunctions) {
             val strings = getAppStrings(lang)
@@ -196,10 +196,23 @@ class LocalizationReleaseTextTest {
             }
             assertEquals("$lang metric description", intervals, descriptionStages.map { it.substringBefore(" — ") })
             assertEquals("$lang stage descriptions", intervals, stages.map { it.substringBefore(" — ") })
+            assertEquals("$lang shared metric and stage wording", stages, descriptionStages)
             assertTrue("$lang: $description", description.substringBefore("\n\n").contains("FIRE"))
-            val topStage = "${intervals.last()} — ${reachedThreshold.getValue(lang)}"
-            assertTrue("$lang: ${descriptionStages.last()}", descriptionStages.last().equals(topStage, ignoreCase = true))
-            assertTrue("$lang: ${stages.last()}", stages.last().equals(topStage, ignoreCase = true))
+            assertEquals("$lang highest range", "${intervals.last()} — ${expensesAtTop.getValue(lang)}", stages.last())
+            if (lang == AppLanguage.RU) {
+                assertEquals(
+                    listOf(
+                        "Долги превышают стоимость всех активов",
+                        "Чистый капитал меньше расходов за полгода",
+                        "Чистый капитал соответствует расходам за период от полугода до 2 лет",
+                        "Чистый капитал соответствует расходам за 2–5 лет",
+                        "Чистый капитал соответствует расходам за 5–15 лет",
+                        "Чистый капитал соответствует расходам за 15–30 лет",
+                        expensesAtTop.getValue(lang)
+                    ),
+                    stages.map { it.substringAfter(" — ") }
+                )
+            }
             assertFalse(description.contains("<="))
             assertFalse(description.contains(".."))
         }
@@ -207,13 +220,13 @@ class LocalizationReleaseTextTest {
 
     @Test
     fun cfsAuditAndExportExplainCoverageAndFireAtBothUpperThresholds() {
-        val expectedRanges = mapOf(
-            AppLanguage.RU to ("КФС >= 15 и < 30" to "КФС >= 30 — Порог КФС достигнут"),
-            AppLanguage.EN to ("CFS >= 15 and < 30" to "CFS >= 30 — The CFS threshold has been reached"),
-            AppLanguage.DE to ("CFS >= 15 und < 30" to "CFS >= 30 — Der CFS-Schwellenwert ist erreicht"),
-            AppLanguage.FR to ("CFS >= 15 et < 30" to "CFS >= 30 — Le seuil du CFS est atteint"),
-            AppLanguage.IT to ("CFS >= 15 e < 30" to "CFS >= 30 — La soglia del CFS è raggiunta"),
-            AppLanguage.ES to ("CFS >= 15 y < 30" to "CFS >= 30 — Se ha alcanzado el umbral del CFS")
+        val expectedDurations = mapOf(
+            AppLanguage.RU to ("лет" to "7 лет и 3 месяца"),
+            AppLanguage.EN to ("years" to "7 years and 3 months"),
+            AppLanguage.DE to ("Jahre" to "7 Jahre und 3 Monate"),
+            AppLanguage.FR to ("ans" to "7 ans et 3 mois"),
+            AppLanguage.IT to ("anni" to "7 anni e 3 mesi"),
+            AppLanguage.ES to ("años" to "7 años y 3 meses")
         )
         val coveragePhrases = mapOf(
             AppLanguage.RU to "сколько годовых расходов покрывает чистый капитал с учётом недвижимости",
@@ -224,21 +237,22 @@ class LocalizationReleaseTextTest {
             AppLanguage.ES to "cuántos años de gastos puede cubrir el patrimonio neto, incluidos los inmuebles"
         )
         val firePhrases = mapOf(
-            AppLanguage.RU to "Готовность жить на доход от капитала оценивает вкладка FIRE.",
-            AppLanguage.EN to "The FIRE tab assesses readiness to live on capital income.",
-            AppLanguage.DE to "Der FIRE-Tab bewertet, ob Sie von Kapitalerträgen leben können.",
+            AppLanguage.RU to "Готовность жить на доход от капитала оценивается на вкладке FIRE.",
+            AppLanguage.EN to "Readiness to live on capital income is assessed on the FIRE tab.",
+            AppLanguage.DE to "Im FIRE-Tab wird geprüft, ob Sie von Kapitalerträgen leben können.",
             AppLanguage.FR to "L’onglet FIRE évalue la possibilité de vivre des revenus du capital.",
             AppLanguage.IT to "La scheda FIRE valuta la possibilità di vivere dei redditi del capitale.",
             AppLanguage.ES to "La pestaña FIRE evalúa si puedes vivir de los ingresos del capital."
         )
-        for (cfs in listOf(15.0, 30.0)) {
+        for (cfs in listOf(7.25, 15.0, 30.0)) {
             val input = FinancialInputData.illustrativeData().copy(
                 monthlyExpenses = 1_000.0, liquidAssets = 0.0, financialAssets = 0.0,
                 propertyAssets = cfs * 12_000.0, liabilities = 0.0
             )
             val metrics = FinanceCalculator.calculate(input, today = today)
             assertEquals(cfs, metrics.financialFreedomRatio, 0.0)
-            for ((lang, ranges) in expectedRanges) {
+            for ((lang, durations) in expectedDurations) {
+                val strings = getAppStrings(lang)
                 val opinion = AuditorAnalysisGenerator.generate(input, metrics, lang)
                 val cfsText = opinion.positive.single { it.id == "cfs" }.text
                 val prefix = when (lang) {
@@ -248,12 +262,16 @@ class LocalizationReleaseTextTest {
                 }
                 val export = AuditorAnalysisGenerator.generateExportSummary(input, metrics, lang)
                 val exportLine = export.lineSequence().single { it.startsWith(prefix) }
-                val description = cfsText.substringAfter(" ")
-                val expectedStart = if (cfs == 15.0) "✅ ${ranges.first}" else "🎉 ${ranges.second}"
-                assertTrue("$lang: $cfsText", cfsText.startsWith(expectedStart))
-                assertTrue("$lang: $cfsText", description.contains(coveragePhrases.getValue(lang)))
-                assertTrue("$lang: $cfsText", description.endsWith(firePhrases.getValue(lang)))
+                val expectedIcon = if (cfs >= 30.0) "🎉 " else "✅ "
+                val duration = if (cfs == 7.25) durations.second else "${cfs.toInt()} ${durations.first}"
+                assertTrue("$lang: $cfsText", cfsText.startsWith(expectedIcon))
+                assertTrue("$lang: $cfsText", cfsText.replace('\u00A0', ' ').contains(duration))
+                assertTrue("$lang: $cfsText", cfsText.endsWith(firePhrases.getValue(lang)))
                 assertFalse("$lang: $cfsText", cfsText.contains("4%"))
+                val stage = FinanceCalculator.getCfsStageDescription(cfs, lang)
+                val coverage = strings.auditCfsCoverage
+                assertTrue("$lang: $coverage", coverage.contains(coveragePhrases.getValue(lang)))
+                val description = "$stage. $coverage ${firePhrases.getValue(lang)}"
                 assertEquals("$lang full export", "$prefix ${Formatters.formatRatio(cfs, lang)} ($description)", exportLine)
             }
         }

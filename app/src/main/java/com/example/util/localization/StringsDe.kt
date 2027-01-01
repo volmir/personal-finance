@@ -365,7 +365,7 @@ val StringsDe: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Finanzielle Freiheitsquote (CFS)"
     override val metricCfsFormula: String = "(Reinvermögen inklusive Immobilien / Jahresausgaben)"
-    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Das Nettovermögen umfasst alle Vermögenswerte einschließlich Immobilien abzüglich aller Schulden. Bei positiven Ausgaben zeigt der CFS, wie viele Jahresausgaben die Differenz aus allen Vermögenswerten und Schulden deckt. Ob das Leben von Kapitalerträgen möglich ist, wird im FIRE-Tab beurteilt.\n\n• CFS < $debt — Nettovermögen unter null\n• CFS >= $debt und < $buffer — Unter dem Rücklagen-Schwellenwert\n• CFS >= $buffer und < $neutral — Zwischen Rücklagen- und nächstem Schwellenwert\n• CFS >= $neutral und < $positive — Zwischen den mittleren Schwellenwerten\n• CFS >= $positive und < $stability — Zwischen den oberen mittleren Schwellenwerten\n• CFS >= $stability und < $independence — Unter dem höchsten Schwellenwert\n• CFS >= $independence — Der CFS-Schwellenwert ist erreicht" }
+    override val metricCfsIntro: String = "Das Nettovermögen umfasst alle Vermögenswerte einschließlich Immobilien abzüglich aller Schulden. Bei positiven Ausgaben zeigt der CFS, wie viele Jahresausgaben die Differenz aus allen Vermögenswerten und Schulden deckt. Ob das Leben von Kapitalerträgen möglich ist, wird im FIRE-Tab beurteilt."
 
     override val metricRealReturnTitle: String = "Reale Kapitalrendite, %"
     override val metricRealReturnFormula: String = "(1 + Nominale Rendite) / (1 + Inflation) - 1"
@@ -613,13 +613,13 @@ val StringsDe: AppStrings = object : AppStrings {
     override val shareScoreReportTitle: String = "📊 Finanzbericht & Kapitalprüfung:"
 
     // CFS Stage descriptions
-    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Nettovermögen unter null" }
-    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt und < $buffer — Unter dem Rücklagen-Schwellenwert" }
-    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer und < $neutral — Zwischen Rücklagen- und nächstem Schwellenwert" }
-    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral und < $positive — Zwischen den mittleren Schwellenwerten" }
-    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive und < $stability — Zwischen den oberen mittleren Schwellenwerten" }
-    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability und < $independence — Unter dem höchsten Schwellenwert" }
-    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Der CFS-Schwellenwert ist erreicht" }
+    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Die Schulden übersteigen den Wert aller Vermögenswerte" }
+    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt und < $buffer — Das Nettovermögen entspricht weniger als sechs Monaten an Ausgaben" }
+    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer und < $neutral — Das Nettovermögen entspricht den Ausgaben für sechs Monate bis $neutral Jahre" }
+    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral und < $positive — Das Nettovermögen entspricht den Ausgaben für $neutral bis $positive Jahre" }
+    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive und < $stability — Das Nettovermögen entspricht den Ausgaben für $positive bis $stability Jahre" }
+    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability und < $independence — Das Nettovermögen entspricht den Ausgaben für $stability bis $independence Jahre" }
+    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Das Nettovermögen entspricht den Ausgaben für mindestens $independence Jahre" }
 
     // Auditor Opinion Share Text
     override val auditShareHeaderTitle: String = "📋 AUDITOREN-GUTACHTEN ÜBER ALLE KENNZAHLEN"
@@ -675,7 +675,15 @@ val StringsDe: AppStrings = object : AppStrings {
     override val auditFidelityNegativeLagging: String = "⚠️ App-Bewertung anhand der Fidelity-Altersziele (%1${'$'}s des Ziels): Das berücksichtigte Kapital liegt unter dem altersbezogenen Sparziel %2${'$'}s. Mehr zu sparen kann helfen."
 
     override val auditCfsTitle: String = "Finanzielle Freiheitsquote"
-    override val auditCfsCoverage: String = "Der CFS zeigt, für wie viele Jahre das Reinvermögen einschließlich Immobilien die Ausgaben deckt. Der FIRE-Tab bewertet, ob Sie von Kapitalerträgen leben können."
+    override val auditCfsCoverage: String = "Der CFS zeigt, für wie viele Jahre das Reinvermögen einschließlich Immobilien die Ausgaben deckt."
+    override val auditCfsDebt: String = "Die Schulden übersteigen den Wert aller Vermögenswerte einschließlich Immobilien."
+    override val auditCfsZero: String = "Ihr Nettovermögen einschließlich Immobilien beträgt null."
+    override val auditCfsLessThanMonth: String = "Ihr Nettovermögen einschließlich Immobilien liegt unter der Summe Ihrer aktuellen Ausgaben für einen Monat."
+    override val auditCfsEquivalent: (String, Boolean) -> String = { duration, approximate ->
+        "Ihr Nettovermögen einschließlich Immobilien entspricht Ihren aktuellen Ausgaben für ${if (approximate) "rund " else ""}$duration."
+    }
+    override val auditCfsDurationSeparator: String = " und "
+    override val auditCfsFire: String = "Im FIRE-Tab wird geprüft, ob Sie von Kapitalerträgen leben können."
 
     override val auditRealReturnTitle: String = "Reale Kapitalrendite"
     override val auditRealReturnPositive: String = "✅ Reale Kapitalrendite (+%1${'$'}s): Unter den eingegebenen Annahmen übersteigt die Rendite die Inflation (%2${'$'}s gegenüber %3${'$'}s). Die Kaufkraft steigt laut Prognose."

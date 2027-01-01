@@ -365,7 +365,7 @@ val StringsIt: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Tasso di libertà finanziaria (CFS)"
     override val metricCfsFormula: String = "(Patrimonio netto compresi immobili / Spese annue)"
-    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Il patrimonio netto comprende tutti i beni, immobili inclusi, meno tutti i debiti. Con spese positive, il CFS indica quante annualità di spese può coprire la differenza tra tutti i beni e i debiti. La possibilità di vivere dei proventi del capitale si valuta nella scheda FIRE.\n\n• CFS < $debt — Patrimonio netto sotto zero\n• CFS >= $debt e < $buffer — Sotto la soglia della riserva\n• CFS >= $buffer e < $neutral — Tra la soglia della riserva e quella successiva\n• CFS >= $neutral e < $positive — Tra le soglie intermedie\n• CFS >= $positive e < $stability — Tra le soglie intermedie superiori\n• CFS >= $stability e < $independence — Sotto la soglia più alta\n• CFS >= $independence — La soglia del CFS è raggiunta" }
+    override val metricCfsIntro: String = "Il patrimonio netto comprende tutti i beni, immobili inclusi, meno tutti i debiti. Con spese positive, il CFS indica quante annualità di spese può coprire la differenza tra tutti i beni e i debiti. La possibilità di vivere dei proventi del capitale si valuta nella scheda FIRE."
 
     override val metricRealReturnTitle: String = "Rendimento reale del capitale, %"
     override val metricRealReturnFormula: String = "(1 + Rendimento nominale) / (1 + Inflazione) - 1"
@@ -613,13 +613,13 @@ val StringsIt: AppStrings = object : AppStrings {
     override val shareScoreReportTitle: String = "📊 Report Finanziario & Audit del Capitale:"
 
     // CFS Stage descriptions
-    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Patrimonio netto negativo" }
-    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt e < $buffer — Sotto la soglia della riserva" }
-    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer e < $neutral — Tra la soglia della riserva e quella successiva" }
-    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral e < $positive — Tra le soglie intermedie" }
-    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive e < $stability — Tra le soglie intermedie superiori" }
-    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability e < $independence — Sotto la soglia più alta" }
-    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — La soglia del CFS è raggiunta" }
+    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — I debiti superano il valore di tutti i beni" }
+    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt e < $buffer — Il patrimonio netto è inferiore alle spese di sei mesi" }
+    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer e < $neutral — Il patrimonio netto equivale alle spese per un periodo da sei mesi a $neutral anni" }
+    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral e < $positive — Il patrimonio netto equivale alle spese per un periodo da $neutral a $positive anni" }
+    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive e < $stability — Il patrimonio netto equivale alle spese per un periodo da $positive a $stability anni" }
+    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability e < $independence — Il patrimonio netto equivale alle spese per un periodo da $stability a $independence anni" }
+    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Il patrimonio netto equivale alle spese di almeno $independence anni" }
 
     // Auditor Opinion Share Text
     override val auditShareHeaderTitle: String = "📋 PARERE DELL'AUDITOR SU TUTTI GLI INDICATORI"
@@ -675,7 +675,15 @@ val StringsIt: AppStrings = object : AppStrings {
     override val auditFidelityNegativeLagging: String = "⚠️ Valutazione dell’app sui parametri per età Fidelity (%1${'$'}s dell’obiettivo): il capitale considerato è inferiore all’obiettivo di risparmio per età %2${'$'}s. Accelerare i risparmi può aiutare."
 
     override val auditCfsTitle: String = "Tasso di libertà finanziaria"
-    override val auditCfsCoverage: String = "Il CFS indica per quanti anni il patrimonio netto, immobili compresi, può coprire le spese. La scheda FIRE valuta la possibilità di vivere dei redditi del capitale."
+    override val auditCfsCoverage: String = "Il CFS indica per quanti anni il patrimonio netto, immobili compresi, può coprire le spese."
+    override val auditCfsDebt: String = "I debiti superano il valore di tutti i beni, immobili inclusi."
+    override val auditCfsZero: String = "Il tuo patrimonio netto, immobili inclusi, è pari a zero."
+    override val auditCfsLessThanMonth: String = "Il tuo patrimonio netto, immobili inclusi, è inferiore alle tue spese attuali di un mese."
+    override val auditCfsEquivalent: (String, Boolean) -> String = { duration, approximate ->
+        "Il tuo patrimonio netto, immobili inclusi, equivale alle tue spese attuali per ${if (approximate) "circa " else ""}$duration."
+    }
+    override val auditCfsDurationSeparator: String = " e "
+    override val auditCfsFire: String = "La scheda FIRE valuta la possibilità di vivere dei redditi del capitale."
 
     override val auditRealReturnTitle: String = "Rendimento reale del capitale"
     override val auditRealReturnPositive: String = "✅ Rendimento reale (+%1${'$'}s): Con le ipotesi inserite, il rendimento supera l’inflazione (%2${'$'}s contro %3${'$'}s). Il potere d’acquisto cresce nella proiezione."

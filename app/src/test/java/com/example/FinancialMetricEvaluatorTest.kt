@@ -156,11 +156,11 @@ class FinancialMetricEvaluatorTest {
         assertEquals(AuditIndicatorStatus.NEUTRAL, FinancialMetricEvaluator.getCfsStatus(metrics.financialFreedomRatio))
         assertEquals(AuditIndicatorStatus.NEUTRAL, FinancialMetricEvaluator.getComponentScoreStatus(requireNotNull(metrics.scores.components.scoreOf(FinancialAssessmentId.CFS))))
         assertEquals(
-            "КФС >= 2 и < 5 — Между средними порогами",
+            "КФС >= 2 и < 5 — Чистый капитал соответствует расходам за 2–5 лет",
             FinanceCalculator.getCfsStageDescription(metrics.financialFreedomRatio, AppLanguage.RU)
         )
         assertEquals(
-            "CFS >= 2 and < 5 — Between middle thresholds",
+            "CFS >= 2 and < 5 — Net worth equals 2–5 years of expenses",
             FinanceCalculator.getCfsStageDescription(metrics.financialFreedomRatio, AppLanguage.EN)
         )
 
@@ -175,11 +175,11 @@ class FinancialMetricEvaluatorTest {
         assertEquals(AuditIndicatorStatus.NEGATIVE, FinancialMetricEvaluator.getCfsStatus(insolventMetrics.financialFreedomRatio))
         assertEquals(AuditIndicatorStatus.NEGATIVE, FinancialMetricEvaluator.getComponentScoreStatus(requireNotNull(insolventMetrics.scores.components.scoreOf(FinancialAssessmentId.CFS))))
         assertEquals(
-            "КФС < 0 — Чистый капитал ниже нуля",
+            "КФС < 0 — Долги превышают стоимость всех активов",
             FinanceCalculator.getCfsStageDescription(insolventMetrics.financialFreedomRatio, AppLanguage.RU)
         )
         assertEquals(
-            "CFS < 0 — Net debt",
+            "CFS < 0 — Debts exceed the value of all assets",
             FinanceCalculator.getCfsStageDescription(insolventMetrics.financialFreedomRatio, AppLanguage.EN)
         )
     }
@@ -196,7 +196,7 @@ class FinancialMetricEvaluatorTest {
         )
 
         val cases = listOf(
-            CfsTestCase(-1.0, 0, AuditIndicatorStatus.NEGATIVE, "КФС < 0 — Чистый капитал ниже нуля", "CFS < 0 — Net debt"),
+            CfsTestCase(-1.0, 0, AuditIndicatorStatus.NEGATIVE, "КФС < 0 — Долги превышают стоимость всех активов", "CFS < 0 — Debts exceed the value of all assets"),
             CfsTestCase(0.0, 2, AuditIndicatorStatus.NEGATIVE, "КФС >= 0 и < 0,5", "CFS >= 0 and < 0.5"),
             CfsTestCase(0.49, 2, AuditIndicatorStatus.NEGATIVE, "КФС >= 0 и < 0,5", "CFS >= 0 and < 0.5"),
             CfsTestCase(0.5, 4, AuditIndicatorStatus.NEGATIVE, "КФС >= 0,5 и < 2", "CFS >= 0.5 and < 2"),

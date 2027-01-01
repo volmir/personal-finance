@@ -365,7 +365,7 @@ val StringsEn: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Financial Freedom Ratio (CFS)"
     override val metricCfsFormula: String = "(Net capital, including property / Annual expenses)"
-    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Net worth is all assets, including property, minus all debts. When expenses are positive, CFS shows how many years of expenses the difference between all assets and debts can cover. Readiness to live on capital income is assessed on the FIRE tab.\n\n• CFS < $debt — Net worth is below zero\n• CFS >= $debt and < $buffer — Below the reserve threshold\n• CFS >= $buffer and < $neutral — Between the reserve and next thresholds\n• CFS >= $neutral and < $positive — Between the middle thresholds\n• CFS >= $positive and < $stability — Between the upper-middle thresholds\n• CFS >= $stability and < $independence — Below the highest threshold\n• CFS >= $independence — The CFS threshold has been reached" }
+    override val metricCfsIntro: String = "Net worth is all assets, including property, minus all debts. When expenses are positive, CFS shows how many years of expenses the difference between all assets and debts can cover. Readiness to live on capital income is assessed on the FIRE tab."
 
     override val metricRealReturnTitle: String = "Real Return on Capital, %"
     override val metricRealReturnFormula: String = "(1 + Nominal Return) / (1 + Inflation) - 1"
@@ -614,13 +614,13 @@ val StringsEn: AppStrings = object : AppStrings {
     override val shareScoreReportTitle: String = "📊 Financial Report & Capital Audit:"
 
     // CFS Stage descriptions
-    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Net debt" }
-    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt and < $buffer — Below the reserve threshold" }
-    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer and < $neutral — Between the reserve and next thresholds" }
-    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral and < $positive — Between middle thresholds" }
-    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive and < $stability — Between upper-middle thresholds" }
-    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability and < $independence — Below the highest threshold" }
-    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — The CFS threshold has been reached" }
+    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Debts exceed the value of all assets" }
+    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt and < $buffer — Net worth is less than six months of expenses" }
+    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer and < $neutral — Net worth equals six months to $neutral years of expenses" }
+    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral and < $positive — Net worth equals $neutral–$positive years of expenses" }
+    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive and < $stability — Net worth equals $positive–$stability years of expenses" }
+    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability and < $independence — Net worth equals $stability–$independence years of expenses" }
+    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Net worth equals at least $independence years of expenses" }
 
     // Auditor Opinion Share Text
     override val auditShareHeaderTitle: String = "📋 AUDITOR OPINION ACROSS ALL INDICATORS"
@@ -676,7 +676,15 @@ val StringsEn: AppStrings = object : AppStrings {
     override val auditFidelityNegativeLagging: String = "⚠️ App score against Fidelity age-based milestones (%1${'$'}s of target): Eligible capital is below the age-based savings target %2${'$'}s. Accelerating savings may help."
 
     override val auditCfsTitle: String = "Financial Freedom Ratio"
-    override val auditCfsCoverage: String = "CFS measures how many years of expenses net worth, including property, can cover. The FIRE tab assesses readiness to live on capital income."
+    override val auditCfsCoverage: String = "CFS measures how many years of expenses net worth, including property, can cover."
+    override val auditCfsDebt: String = "Debts exceed the value of all assets, including property."
+    override val auditCfsZero: String = "Your net worth, including property, is zero."
+    override val auditCfsLessThanMonth: String = "Your net worth, including property, is less than one month of your current expenses."
+    override val auditCfsEquivalent: (String, Boolean) -> String = { duration, approximate ->
+        "Your net worth, including property, equals ${if (approximate) "about " else ""}$duration of your current expenses."
+    }
+    override val auditCfsDurationSeparator: String = " and "
+    override val auditCfsFire: String = "Readiness to live on capital income is assessed on the FIRE tab."
 
     override val auditRealReturnTitle: String = "Real Return on Capital"
     override val auditRealReturnPositive: String = "✅ Real Return on Capital (+%1${'$'}s): Under the assumptions entered, returns exceed inflation (%2${'$'}s vs %3${'$'}s). The forecast shows a gain in purchasing power."

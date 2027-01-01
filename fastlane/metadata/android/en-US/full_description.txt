@@ -15,7 +15,7 @@ MODEL AND SCENARIOS
 
 FIRE uses a constant real return and the present value of future expenses. Starting capital is liquid plus financial assets minus debts not covered by property. The chart shows a deficit as negative net available capital. Property itself is excluded from investable capital. The model does not use the 4% rule or Trinity Study.
 
-CFS measures how many years of expenses net worth, including property, can cover. Readiness to live on capital income is assessed separately on the FIRE tab. A neutral CFS can coexist with a green total score.
+CFS measures how many years of expenses net worth, including property, can cover. The analysis shows this duration in years and months. Readiness to live on capital income is assessed separately on the FIRE tab. A neutral CFS can coexist with a green total score.
 
 Scenarios include salary growth, market changes, expense reductions, inheritance, property sales, job loss and temporary mortgage/car/dependent costs. Before FIRE, job loss pauses income for 12 months while expenses continue. Income then resumes. Job-loss and loan amounts include the salary-increase scenario. Inheritance, sale limits and large one-off expenses use the original income. A sale is capped at the lower of property value and 20 monthly incomes. Uncovered one-off expenses become additional debt.
 

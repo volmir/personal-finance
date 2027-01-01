@@ -199,7 +199,23 @@ interface AppStrings {
 
     val metricCfsTitle: String
     val metricCfsFormula: String
-    val metricCfsDesc: (debt: String, buffer: String, neutral: String, positive: String, stability: String, independence: String) -> String
+    val metricCfsIntro: String
+    fun metricCfsDesc(
+        debt: String,
+        buffer: String,
+        neutral: String,
+        positive: String,
+        stability: String,
+        independence: String
+    ): String = listOf(
+        cfsStageDebt(debt),
+        cfsStageBuffer(debt, buffer),
+        cfsStageCapital(buffer, neutral),
+        cfsStageInvesting(neutral, positive),
+        cfsStageReturns(positive, stability),
+        cfsStageStability(stability, independence),
+        cfsStageIndependence(independence)
+    ).joinToString(separator = "\n• ", prefix = "$metricCfsIntro\n\n• ")
 
     val metricRealReturnTitle: String
     val metricRealReturnFormula: String
@@ -537,6 +553,12 @@ interface AppStrings {
 
     val auditCfsTitle: String
     val auditCfsCoverage: String
+    val auditCfsDebt: String
+    val auditCfsZero: String
+    val auditCfsLessThanMonth: String
+    val auditCfsEquivalent: (duration: String, approximate: Boolean) -> String
+    val auditCfsDurationSeparator: String
+    val auditCfsFire: String
 
     val auditRealReturnTitle: String
     val auditRealReturnPositive: String
