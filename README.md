@@ -59,11 +59,17 @@ The application is structured into 4 cohesive functional tabs:
 4. **Safety Months:** Runway duration in months of living expenses.
 5. **Debt Ratio:** `Liabilities / Total Assets`.
 6. **Net Worth:** `Total Assets - Total Liabilities`.
-7. **Fidelity Benchmark:** Compares liquid and financial assets minus debts not covered by property against `Annual Income * Age Multiplier`. The multiplier is interpolated between age checkpoints; the app uses 0.5x up to age 25.
+7. **Fidelity Benchmark:** Compares eligible capital with an age-based savings target.
 8. **Financial Freedom Ratio (CFS):** `Net Worth / Annual Expenses`, including property in net worth. It expresses capital in years of current expenses; readiness to live on capital income is assessed separately on the FIRE tab. The metric and initial seven-level interpretation were inspired by [Pavel Komarovsky's 2023 article](https://habr.com/ru/articles/712642/). The app adapts the thresholds, calculation and scoring, and implements its own financial assessment and software.
 9. **Real Return:** Fisher equation `r = (1 + R) / (1 + i) - 1`, with the model's lower limit of −50%.
 
-Cash flow and savings rate at or below zero are negative indicators. A zero net worth is neutral. The savings rate has been positive only above 20% since v1.0. Through v1.0.3, any cash surplus was positive. Starting with v1.0.4, a surplus is neutral at savings rates up to and including 20% and positive above 20%. For positive total assets, v1.0.4 raised the minimum net worth share for a positive status from 50% to 70%, corresponding to a debt ratio of at most 30% at currency precision. Fidelity is unavailable when the birth date is invalid or its income-based target is zero. Further boundary rules are documented in [APP_DESCRIPTION.md](./APP_DESCRIPTION.md).
+**Published savings milestones.** Fidelity Viewpoints expresses retirement savings goals as multiples of annual income. The published milestones are 1× at age 30, 3× at 40, 6× at 50, 8× at 60, and 10× at 67. [How much do I need to retire?](https://www.fidelity.com/viewpoints/retirement/how-much-do-i-need-to-retire) (September 25, 2026).
+
+**App implementation.** The app uses 0.5× through age 25, interpolates linearly from age 25 through the published checkpoints, and keeps 10× from age 67 onward. It multiplies annual income (monthly income × 12) by the age multiplier to set the target. Eligible capital is `liquid assets + financial assets − max(0, liabilities − property value)`, rounded to currency precision. It can be negative. The benchmark is unavailable when the birth date is invalid or the target is zero. The app applies its own 0–10 scoring scale to the ratio of eligible capital to the target.
+
+Fidelity Investments does not sponsor or endorse the app and has no affiliation with it.
+
+Cash flow and savings rate at or below zero are negative indicators. A zero net worth is neutral. The savings rate has been positive only above 20% since v1.0. Through v1.0.3, any cash surplus was positive. Starting with v1.0.4, a surplus is neutral at savings rates up to and including 20% and positive above 20%. For positive total assets, v1.0.4 raised the minimum net worth share for a positive status from 50% to 70%, corresponding to a debt ratio of at most 30% at currency precision. Further boundary rules are documented in [APP_DESCRIPTION.md](./APP_DESCRIPTION.md).
 
 ### 3. Scores & Auditor Opinion
 
@@ -233,8 +239,6 @@ GENERATE_STORE_SCREENSHOTS=1 bash ./gradlew testDebugUnitTest --tests com.exampl
 ## ⚠️ Developer Disclaimer
 
 > **Important:** This project is a personal development and is provided solely for informational purposes "as is". The author is not responsible for any malfunctions, data loss, or other damages arising from the use of this software. All calculations, formulas, metrics, and simulations are for informational purposes only and do not constitute individual financial, investment, or tax advice. You use this tool at your own risk.
-> 
-> *Note:* This application is not affiliated with or endorsed by Fidelity Investments and solely uses publicly available research milestones and educational benchmarks.
 
 ---
 

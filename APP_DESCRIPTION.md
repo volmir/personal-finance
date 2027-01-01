@@ -38,9 +38,15 @@ The app calculates nine metrics:
 4. **Safety Months:** the reserve divided by monthly expenses.
 5. **Debt Ratio:** liabilities divided by total assets.
 6. **Net Worth:** all assets minus liabilities.
-7. **Fidelity Benchmark:** compares eligible capital against annual income multiplied by an age-based factor. Eligible capital is `liquid + financial − max(0, liabilities − property)` and can be negative. The app uses 0.5x up to age 25, then interpolates through 1x at 30, 3x at 40, 6x at 50, 8x at 60, and 10x at 67; the factor remains 10x thereafter. An invalid birth date or zero income-based target makes the benchmark unavailable.
+7. **Fidelity Benchmark:** compares eligible capital with an age-based savings target.
 8. **Financial Freedom Ratio (CFS):** net worth, including property, divided by annual expenses. It expresses net worth in years of expenses. Readiness to live on capital income is assessed on the FIRE tab, which uses investable capital.
 9. **Real Return:** nominal return adjusted for inflation using the Fisher equation: `(1 + nominal return) / (1 + inflation) − 1`. The model applies a lower limit of −50% to the resulting real return.
+
+**Published savings milestones.** Fidelity Viewpoints expresses retirement savings goals as multiples of annual income. The published milestones are 1× at age 30, 3× at 40, 6× at 50, 8× at 60, and 10× at 67. [How much do I need to retire?](https://www.fidelity.com/viewpoints/retirement/how-much-do-i-need-to-retire) (September 25, 2026).
+
+**App implementation.** The app uses 0.5× through age 25, interpolates linearly from age 25 through the published checkpoints, and keeps 10× from age 67 onward. It multiplies annual income (monthly income × 12) by the age multiplier to set the target. Eligible capital is `liquid assets + financial assets − max(0, liabilities − property value)`, rounded to currency precision. It can be negative. The benchmark is unavailable when the birth date is invalid or the target is zero. The app applies its own 0–10 scoring scale to the ratio of eligible capital to the target.
+
+Fidelity Investments does not sponsor or endorse the app and has no affiliation with it.
 
 Values are accompanied by color-coded assessments and brief explanations. Metric formulas expand on tap, and the information control sits next to the value.
 
@@ -151,4 +157,4 @@ Lost income and mortgage/car payments use income after the salary-increase scena
 - The app does not connect to banks, import transactions, or download market quotes or exchange rates.
 - Inputs, the current tab, detected language, and simulator state are saved in local preferences. Invalid stored numeric values are restored to valid defaults or bounds. System-language changes are reflected when the app observes the updated locale configuration.
 - The projection assumes a constant real return and relies on user-entered amounts and simplified scenarios. It is not a promise of returns or personalized financial, investment, or tax advice.
-- The assessment is an author-defined heuristic. Reserve and safety months are closely related, and debt and capital measures can overlap. Fidelity is a general age-and-income benchmark. A planned drawdown can reduce the budget score, and the constant-return FIRE projection does not model the order of market gains and losses. CFS includes property and FIRE evaluates investable capital separately. The app is not affiliated with Fidelity Investments.
+- The assessment is an author-defined heuristic. Reserve and safety months are closely related, and debt and capital measures can overlap. Fidelity is a general age-and-income benchmark. A planned drawdown can reduce the budget score, and the constant-return FIRE projection does not model the order of market gains and losses. CFS includes property and FIRE evaluates investable capital separately.
