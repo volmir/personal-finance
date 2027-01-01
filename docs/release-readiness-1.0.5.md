@@ -19,4 +19,9 @@
 
 ## F-Droid
 
-Рецепт `metadata/io.github.volmir.personalfinance.yml` обновлён записью `1.0.5 / 6` на полный SHA релизного коммита. Ветка MR и официальный контейнер F-Droid в рамках этой задачи не обновлялись.
+- Рецепт `metadata/io.github.volmir.personalfinance.yml` обновлён записью `1.0.5 / 6` на полный SHA релизного коммита.
+- В официальном контейнере `registry.gitlab.com/fdroid/fdroidserver@sha256:dee12d536b891127ee984a699ce6542486f652b740f9f8ed56a9fa5b9c8a2bf2` (fdroidserver `cdfdce835a8231996b02392bc79c1879e6bef501`) успешно прошли `fdroid rewritemeta`, `fdroid lint` и `fdroid build --verbose io.github.volmir.personalfinance:6`: 48 задач Gradle, проверка `Binaries` и разрешённого сертификата. Unsigned APK сборки F-Droid совпал с двумя локальными сборками побайтово, SHA-256 `5c1f440239c1e30e4c98a3e2bda303d14f92e08451a478699576657824bbad30`.
+- Ветка `submit-personal-finance-1.0.1` форка GitLab обновлена коммитом [`a23612179e`](https://gitlab.com/volmir561/fdroiddata/-/commit/a23612179e11285f7713a666f0b7609ebe2d6718). Описание [MR !56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526) обновлено и сверено через API; MR остаётся закрытым, GitLab хранит снимок diff на прежнем коммите.
+- В [pipeline 3272162481](https://gitlab.com/volmir561/fdroiddata/-/pipelines/3272162481) на коммите ветки форка прошли все 9 заданий, включая официальную контейнерную сборку (`fdroid build`) и проверку APK. Задание `checkupdates` завершилось успешно и не изменило рецепт.
+
+[Процедура обновления MR](../FDROID_SETUP.md#обновление-существующего-mr-f-droid). Конфигурация сборки, рецепт, описание MR, журналы, артефакты заданий и итоговый `job-19462982551` с unsigned и эталонным APK сохранены в `build/releases/1.0.5/`.

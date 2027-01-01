@@ -2,13 +2,13 @@
 
 Команды рассчитаны на Bash в Ubuntu. Подписанные APK распространяются через [GitHub Releases](https://github.com/volmir/personal-finance/releases).
 
-## Обновление существующего MR F-Droid (пример для 1.0.4 / 5)
+## Обновление существующего MR F-Droid (пример для 1.0.5 / 6)
 
 Рабочая копия приложения находится в `/var/www/personal-finance`, копия `fdroiddata` — в `$HOME/src/fdroiddata-personal-finance`. Переменные окружения без секретов хранятся в `$HOME/src/personal-finance-fdroid.env`. Ветка `submit-personal-finance-1.0.1` форка `volmir561/fdroiddata` связана с [MR !56526](https://gitlab.com/fdroid/fdroiddata/-/merge_requests/56526). По локальным записям мейнтейнер закрыл MR 23.11.2026 по прежнему трёхмесячному правилу. В проекте зафиксировано требование о шести месяцах публичной разработки. Применимость нового срока к уже поданной заявке остаётся за мейнтейнерами. Актуальная политика, удалённый статус MR и последующие решения мейнтейнеров не проверены.
 
 В [локальном рецепте](metadata/io.github.volmir.personalfinance.yml) указаны `1.0.5`, `versionCode 6` и коммит `68fc0cd6e4423dda6feccb67cba26fcc7778ec37`. Хеши и результаты проверок выпуска `v1.0.5` находятся в [отчёте о выпуске](docs/release-readiness-1.0.5.md); проверки `v1.0.4` сохранены в [предыдущем отчёте](docs/release-readiness-1.0.4.md).
 
-16.12.2026 репозиторий GitHub переименован в `volmir/personal-finance`. Ссылки обновлены в проекте (`c4593b05`), в рецепте форка `fdroiddata` (`61d082320e`) и в описании закрытого MR. После переименования локальные `fdroid lint` и `fdroid build` для `v1.0.4` (`versionCode 5`) прошли. Сравнение с опубликованным APK подтвердило воспроизводимость, проверка подписи подтвердила прежний сертификат разработчика.
+16.12.2026 репозиторий GitHub переименован в `volmir/personal-finance`. Ссылки обновлены в проекте (`c4593b05`), в рецепте форка `fdroiddata` (`61d082320e`) и в описании закрытого MR. После переименования локальные `fdroid lint` и `fdroid build` для `v1.0.4` (`versionCode 5`) прошли. Сравнение с опубликованным APK подтвердило воспроизводимость, проверка подписи подтвердила прежний сертификат разработчика. Обновление `1.0.5` (`versionCode 6`) прошло локальную проверку в официальном контейнере и все 9 заданий [pipeline 3272162481](https://gitlab.com/volmir561/fdroiddata/-/pipelines/3272162481); описание MR обновлено.
 
 1. Увеличить `versionName` и `versionCode` в `app/build.gradle.kts` и `.fdroid.yml`. Добавить `changelogs/<versionCode>.txt` во всех шести локалях и заметки к релизу. Включить актуальные магазинные материалы в релизный коммит.
 2. На релизном коммите прогнать JVM/Robolectric и `lintRelease`. Собрать unsigned APK дважды из одного коммита с теми же JDK и SDK, без переменных подписи. Использовать полноценную копию репозитория с каталогом `.git` для корректной записи SHA в APK. Сравнить APK через `cmp`.
@@ -20,12 +20,12 @@
 
 Ключ владельца находится в `$HOME/.local/share/personal-finance-signing/release.p12`, alias `upload`. Постоянно хранить пароль в менеджере паролей. Для разовой подписи можно записать его скрытым запросом `systemd-ask-password` в `release.pass` рядом с ключом, с правами `0600`, и передать путь через `apksigner --ks-pass file:<путь>`. После подписи владелец может удалить временный файл. Секреты подписи и авторизация GitLab хранятся вне репозиториев и отчётов.
 
-Проверка рецепта `1.0.4` в официальном контейнере. Для следующего релиза указать его версию и `versionCode` и подготовить рецепт на локальной ветке MR. `PF_FDROID_SDK` указывает на установленный Android SDK с платформой `android-36.1` и Build Tools 36.0.0.
+Проверка рецепта `1.0.5` в официальном контейнере. Для следующего релиза указать его версию и `versionCode` и подготовить рецепт на локальной ветке MR. `PF_FDROID_SDK` указывает на установленный Android SDK с платформой `android-36.1` и Build Tools 36.0.0.
 
 ```bash
 source "$HOME/src/personal-finance-fdroid.env"
-pf_version=1.0.4
-pf_code=5
+pf_version=1.0.5
+pf_code=6
 pf_app=io.github.volmir.personalfinance
 pf_check="$PF_FDROID_CACHE/release-$pf_version"
 mkdir -p "$pf_check/metadata" "$PF_FDROID_CACHE/gradle"
