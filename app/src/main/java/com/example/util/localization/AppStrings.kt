@@ -200,22 +200,6 @@ interface AppStrings {
     val metricCfsTitle: String
     val metricCfsFormula: String
     val metricCfsIntro: String
-    fun metricCfsDesc(
-        debt: String,
-        buffer: String,
-        neutral: String,
-        positive: String,
-        stability: String,
-        independence: String
-    ): String = listOf(
-        cfsStageDebt(debt),
-        cfsStageBuffer(debt, buffer),
-        cfsStageCapital(buffer, neutral),
-        cfsStageInvesting(neutral, positive),
-        cfsStageReturns(positive, stability),
-        cfsStageStability(stability, independence),
-        cfsStageIndependence(independence)
-    ).joinToString(separator = "\n• ", prefix = "$metricCfsIntro\n\n• ")
 
     val metricRealReturnTitle: String
     val metricRealReturnFormula: String

@@ -160,7 +160,7 @@ class LocalizationReleaseTextTest {
     }
 
     @Test
-    fun cfsDescriptionsAndStagesUseInclusiveLowerAndExclusiveUpperBounds() {
+    fun cfsMetricIntroOmitsRangeListAndStageDescriptionsKeepTheirBounds() {
         val conjunctions = mapOf(
             AppLanguage.RU to "и", AppLanguage.EN to "and", AppLanguage.DE to "und",
             AppLanguage.FR to "et", AppLanguage.IT to "e", AppLanguage.ES to "y"
@@ -181,7 +181,7 @@ class LocalizationReleaseTextTest {
         for ((lang, conjunction) in conjunctions) {
             val strings = getAppStrings(lang)
             val thresholds = limits.map(strings::formatThreshold)
-            val description = strings.metricCfsDesc(thresholds[0], thresholds[1], thresholds[2], thresholds[3], thresholds[4], thresholds[5])
+            val description = strings.metricCfsIntro
             val prefix = if (lang == AppLanguage.RU) "КФС" else "CFS"
             val intervals = buildList {
                 add("$prefix < ${thresholds.first()}")
@@ -190,14 +190,12 @@ class LocalizationReleaseTextTest {
                 }
                 add("$prefix >= ${thresholds.last()}")
             }
-            val descriptionStages = description.lines().filter { it.startsWith("• ") }.map { it.removePrefix("• ") }
             val stages = (listOf(limits.first() - 1.0) + limits).map { ratio ->
                 FinanceCalculator.getCfsStageDescription(ratio, lang)
             }
-            assertEquals("$lang metric description", intervals, descriptionStages.map { it.substringBefore(" — ") })
+            assertFalse("$lang: $description", description.lines().any { it.startsWith("• ") })
             assertEquals("$lang stage descriptions", intervals, stages.map { it.substringBefore(" — ") })
-            assertEquals("$lang shared metric and stage wording", stages, descriptionStages)
-            assertTrue("$lang: $description", description.substringBefore("\n\n").contains("FIRE"))
+            assertTrue("$lang: $description", description.contains("FIRE"))
             assertEquals("$lang highest range", "${intervals.last()} — ${expensesAtTop.getValue(lang)}", stages.last())
             if (lang == AppLanguage.RU) {
                 assertEquals(
@@ -213,8 +211,6 @@ class LocalizationReleaseTextTest {
                     stages.map { it.substringAfter(" — ") }
                 )
             }
-            assertFalse(description.contains("<="))
-            assertFalse(description.contains(".."))
         }
     }
 

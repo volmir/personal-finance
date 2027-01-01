@@ -442,14 +442,7 @@ fun MetricsScreen(
                         Formatters.formatRatio(metrics.financialFreedomRatio, lang)
                     },
                     formula = strings.metricCfsFormula,
-                    description = strings.metricCfsDesc(
-                        strings.formatThreshold(FinancialMetricEvaluator.CFS_THRESHOLD_DEBT),
-                        strings.formatThreshold(FinancialMetricEvaluator.CFS_THRESHOLD_BUFFER),
-                        strings.formatThreshold(FinancialMetricEvaluator.CFS_NEUTRAL_THRESHOLD),
-                        strings.formatThreshold(FinancialMetricEvaluator.CFS_POSITIVE_THRESHOLD),
-                        strings.formatThreshold(FinancialMetricEvaluator.CFS_THRESHOLD_STABILITY),
-                        strings.formatThreshold(FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE)
-                    ),
+                    description = strings.metricCfsIntro,
                     icon = Icons.Default.CompassCalibration,
                     highlightColor = if (noExpenses) {
                         MaterialTheme.colorScheme.onSurfaceVariant
