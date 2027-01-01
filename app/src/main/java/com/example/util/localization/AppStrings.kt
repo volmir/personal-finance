@@ -280,6 +280,29 @@ interface AppStrings {
     val neutralEmptyText: String
     val negativeEmptyText: String
 
+    // Life calendar
+    val lifeCalendarTitle: String
+    val lifeCalendarBack: String
+    fun lifeCalendarLivedShare(percent: String): String
+    fun lifeCalendarScale(age: Int): String
+    val lifeCalendarYears: String
+    val lifeCalendarToday: String
+    fun lifeCalendarFireAt(age: Int): String
+    val lifeCalendarLived: String
+    val lifeCalendarLivedDetail: String
+    val lifeCalendarFullyLivedDetail: String
+    val lifeCalendarUntilFire: String
+    val lifeCalendarUntilFireDetail: String
+    val lifeCalendarInFire: String
+    val lifeCalendarInFireDetail: String
+    val lifeCalendarFuture: String
+    val lifeCalendarFutureDetail: String
+    val lifeCalendarInvalidDate: String
+    val lifeCalendarWeekForms: PluralForms
+    fun lifeCalendarWeeks(weeks: Long): String = formatCount(weeks, lifeCalendarWeekForms)
+    fun lifeCalendarPercent(percent: Int): String =
+        NumberFormat.getPercentInstance(language.locale).format(percent / 100.0).replace('\u00A0', '\u202F')
+
     // FIRE Screen
     val fireHeroTitle: String
     val fireHeroSubtitle: String
