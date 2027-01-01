@@ -1,16 +1,21 @@
 package com.example.ui
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Calculate
@@ -66,10 +71,12 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import com.example.domain.LifeCalendarCalculator
 import com.example.ui.screens.AuditScoreScreen
 import com.example.ui.screens.FireRetirementScreen
 import com.example.ui.screens.FireSubtab
 import com.example.ui.screens.InputDataScreen
+import com.example.ui.screens.LifeCalendarScreen
 import com.example.ui.screens.MetricsScreen
 import com.example.ui.theme.AlertRed
 import com.example.ui.theme.ScoreColorEvaluator
@@ -104,6 +111,11 @@ fun FinanceApp(viewModel: MainViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     val tabStateHolder = rememberSaveableStateHolder()
     var selectedFireSubtab by rememberSaveable { mutableStateOf(FireSubtab.BASE) }
+    var showLifeCalendar by rememberSaveable { mutableStateOf(false) }
+
+    BackHandler(enabled = showLifeCalendar) {
+        showLifeCalendar = false
+    }
 
     LaunchedEffect(feedbackMessage) {
         feedbackMessage?.let { msg ->
@@ -119,164 +131,194 @@ fun FinanceApp(viewModel: MainViewModel) {
         LocalAppLanguage provides appLanguage,
         LocalAppStrings provides strings
     ) {
-        Scaffold(
-            // IME уменьшает весь Scaffold; NavigationBar получает уже потреблённые insets.
-            modifier = Modifier.imePadding(),
-            snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
-            topBar = {
-                TopAppBar(
-                    expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight *
-                        LocalDensity.current.fontScale.coerceAtLeast(1f),
-                    title = {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                contentAlignment = Alignment.Center,
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Whatshot,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(20.dp)
+        if (showLifeCalendar) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                val calendarResult = LifeCalendarCalculator.calculate(
+                    birthDate = inputData.birthDate,
+                    lifeExpectancy = inputData.lifeExpectancy,
+                    today = viewModel.currentDate(),
+                    fireStatus = metrics.fireStatus,
+                    yearsToRetirement = metrics.yearsToRetirement
+                )
+                LifeCalendarScreen(
+                    result = calendarResult,
+                    onBack = { showLifeCalendar = false },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.systemBars)
+                )
+            }
+        } else {
+            Scaffold(
+                // IME уменьшает весь Scaffold; NavigationBar получает уже потреблённые insets.
+                modifier = Modifier.imePadding(),
+                snackbarHost = { SnackbarHost(hostState = snackbarHostState) },
+                topBar = {
+                    TopAppBar(
+                        expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight *
+                            LocalDensity.current.fontScale.coerceAtLeast(1f),
+                        title = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Box(
+                                    contentAlignment = Alignment.Center,
+                                    modifier = Modifier
+                                        .size(34.dp)
+                                        .clip(RoundedCornerShape(8.dp))
+                                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                        .testTag("topbar_flame_icon")
+                                        .then(
+                                            if (currentTab == AppTab.INPUT) {
+                                                Modifier.clickable { showLifeCalendar = true }
+                                            } else {
+                                                Modifier
+                                            }
+                                        )
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Whatshot,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                }
+                                Spacer(modifier = Modifier.width(10.dp))
+                                Text(
+                                    text = strings.appName,
+                                    style = MaterialTheme.typography.titleMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = MaterialTheme.colorScheme.onSurface
+                                    )
                                 )
                             }
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = strings.appName,
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                            )
-                        }
-                    },
-                    actions = {
-                        // Quick Score Pill
-                        val totalScore = metrics.scores.totalScore
-                        val totalScoreTextColor = if (totalScore != null) {
-                            ScoreColorEvaluator.getTotalScoreTextColor(totalScore)
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        }
-                        val totalScoreBg = if (totalScore != null) {
-                            ScoreColorEvaluator.getTotalScoreContainerColor(totalScore)
-                        } else {
-                            MaterialTheme.colorScheme.surfaceVariant
-                        }
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = totalScoreBg,
-                            modifier = Modifier
-                                .padding(end = 12.dp)
-                                .testTag("topbar_score_badge")
-                                .semantics {
-                                    if (totalScore == null) contentDescription = strings.scoreUnavailable
-                                }
-                        ) {
-                            Text(
-                                text = totalScore?.let {
-                                    strings.scoreSlashOutOfTen(Formatters.formatScore(it, lang = appLanguage))
-                                } ?: strings.metricUnavailableValue,
-                                style = MaterialTheme.typography.labelMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    color = totalScoreTextColor
-                                ),
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.topAppBarColors(
-                        containerColor = MaterialTheme.colorScheme.surface
-                    )
-                )
-            },
-            bottomBar = {
-                NavigationBar(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                    modifier = Modifier.testTag("bottom_nav_bar")
-                ) {
-                    tabs.forEach { tab ->
-                        val selected = currentTab == tab
-                        val (filledIcon, outlinedIcon) = when (tab) {
-                            AppTab.INPUT -> Icons.Filled.Calculate to Icons.Outlined.Calculate
-                            AppTab.METRICS -> Icons.Filled.Equalizer to Icons.Outlined.Equalizer
-                            AppTab.SCORES -> Icons.Filled.Grade to Icons.Outlined.Grade
-                            AppTab.FIRE -> Icons.Filled.Whatshot to Icons.Outlined.Whatshot
-                        }
-
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { viewModel.selectTab(tab) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) filledIcon else outlinedIcon,
-                                    contentDescription = tab.localizedTitle(strings)
-                                )
-                            },
-                            label = {
+                        },
+                        actions = {
+                            // Quick Score Pill
+                            val totalScore = metrics.scores.totalScore
+                            val totalScoreTextColor = if (totalScore != null) {
+                                ScoreColorEvaluator.getTotalScoreTextColor(totalScore)
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            }
+                            val totalScoreBg = if (totalScore != null) {
+                                ScoreColorEvaluator.getTotalScoreContainerColor(totalScore)
+                            } else {
+                                MaterialTheme.colorScheme.surfaceVariant
+                            }
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = totalScoreBg,
+                                modifier = Modifier
+                                    .padding(end = 12.dp)
+                                    .testTag("topbar_score_badge")
+                                    .semantics {
+                                        if (totalScore == null) contentDescription = strings.scoreUnavailable
+                                    }
+                            ) {
                                 Text(
-                                    text = tab.localizedShortTitle(strings),
-                                    style = MaterialTheme.typography.labelSmall,
-                                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                                    textAlign = TextAlign.Center
+                                    text = totalScore?.let {
+                                        strings.scoreSlashOutOfTen(Formatters.formatScore(it, lang = appLanguage))
+                                    } ?: strings.metricUnavailableValue,
+                                    style = MaterialTheme.typography.labelMedium.copy(
+                                        fontWeight = FontWeight.Bold,
+                                        color = totalScoreTextColor
+                                    ),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
                                 )
-                            },
-                            colors = NavigationBarItemDefaults.colors(
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                indicatorColor = MaterialTheme.colorScheme.primary
-                            ),
-                            modifier = Modifier.testTag("nav_item_${tab.name.lowercase()}")
+                            }
+                        },
+                        colors = TopAppBarDefaults.topAppBarColors(
+                            containerColor = MaterialTheme.colorScheme.surface
                         )
+                    )
+                },
+                bottomBar = {
+                    NavigationBar(
+                        containerColor = MaterialTheme.colorScheme.surface,
+                        modifier = Modifier.testTag("bottom_nav_bar")
+                    ) {
+                        tabs.forEach { tab ->
+                            val selected = currentTab == tab
+                            val (filledIcon, outlinedIcon) = when (tab) {
+                                AppTab.INPUT -> Icons.Filled.Calculate to Icons.Outlined.Calculate
+                                AppTab.METRICS -> Icons.Filled.Equalizer to Icons.Outlined.Equalizer
+                                AppTab.SCORES -> Icons.Filled.Grade to Icons.Outlined.Grade
+                                AppTab.FIRE -> Icons.Filled.Whatshot to Icons.Outlined.Whatshot
+                            }
+
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { viewModel.selectTab(tab) },
+                                icon = {
+                                    Icon(
+                                        imageVector = if (selected) filledIcon else outlinedIcon,
+                                        contentDescription = tab.localizedTitle(strings)
+                                    )
+                                },
+                                label = {
+                                    Text(
+                                        text = tab.localizedShortTitle(strings),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+                                        textAlign = TextAlign.Center
+                                    )
+                                },
+                                colors = NavigationBarItemDefaults.colors(
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary,
+                                    indicatorColor = MaterialTheme.colorScheme.primary
+                                ),
+                                modifier = Modifier.testTag("nav_item_${tab.name.lowercase()}")
+                            )
+                        }
                     }
                 }
-            }
-        ) { innerPadding ->
-            Crossfade(
-                targetState = currentTab,
-                label = "tab_crossfade",
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(innerPadding)
-            ) { activeTab ->
-                tabStateHolder.SaveableStateProvider(activeTab.name) {
-                    when (activeTab) {
-                        AppTab.INPUT -> InputDataScreen(
-                            inputData = inputData,
-                            metrics = metrics,
-                            onUpdate = { transform -> viewModel.updateInputData(transform) },
-                            onNavigateToMetrics = { viewModel.selectTab(AppTab.METRICS) }
-                        )
+            ) { innerPadding ->
+                Crossfade(
+                    targetState = currentTab,
+                    label = "tab_crossfade",
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                ) { activeTab ->
+                    tabStateHolder.SaveableStateProvider(activeTab.name) {
+                        when (activeTab) {
+                            AppTab.INPUT -> InputDataScreen(
+                                inputData = inputData,
+                                metrics = metrics,
+                                onUpdate = { transform -> viewModel.updateInputData(transform) },
+                                onNavigateToMetrics = { viewModel.selectTab(AppTab.METRICS) }
+                            )
 
-                        AppTab.METRICS -> MetricsScreen(
-                            inputData = inputData,
-                            metrics = metrics
-                        )
+                            AppTab.METRICS -> MetricsScreen(
+                                inputData = inputData,
+                                metrics = metrics
+                            )
 
-                        AppTab.SCORES -> AuditScoreScreen(
-                            inputData = inputData,
-                            metrics = metrics
-                        )
+                            AppTab.SCORES -> AuditScoreScreen(
+                                inputData = inputData,
+                                metrics = metrics
+                            )
 
-                        AppTab.FIRE -> FireRetirementScreen(
-                            inputData = inputData,
-                            metrics = metrics,
-                            simulatedMetrics = simulatedMetrics,
-                            simulationState = simulationState,
-                            trajectory = trajectory,
-                            selectedSubtab = selectedFireSubtab,
-                            onSelectSubtab = { selectedFireSubtab = it },
-                            onUpdateSimulation = { extraSavings, returnDelta, expReduction ->
-                                viewModel.updateSimulation(extraSavings, returnDelta, expReduction)
-                            },
-                            onToggleScenario = { scenarioId ->
-                                viewModel.toggleScenario(scenarioId)
-                            },
-                            onResetSimulation = { viewModel.resetSimulation() }
-                        )
+                            AppTab.FIRE -> FireRetirementScreen(
+                                inputData = inputData,
+                                metrics = metrics,
+                                simulatedMetrics = simulatedMetrics,
+                                simulationState = simulationState,
+                                trajectory = trajectory,
+                                selectedSubtab = selectedFireSubtab,
+                                onSelectSubtab = { selectedFireSubtab = it },
+                                onUpdateSimulation = { extraSavings, returnDelta, expReduction ->
+                                    viewModel.updateSimulation(extraSavings, returnDelta, expReduction)
+                                },
+                                onToggleScenario = { scenarioId ->
+                                    viewModel.toggleScenario(scenarioId)
+                                },
+                                onResetSimulation = { viewModel.resetSimulation() }
+                            )
+                        }
                     }
                 }
             }

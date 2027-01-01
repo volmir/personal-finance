@@ -327,6 +327,8 @@ class MainViewModel @JvmOverloads constructor(
 
     fun refresh() = recalculate()
 
+    fun currentDate(): LocalDate = dateProvider()
+
     private fun recalculate() {
         val today = dateProvider()
         val currentInput = _inputData.value
