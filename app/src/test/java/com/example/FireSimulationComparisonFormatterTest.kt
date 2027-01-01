@@ -14,7 +14,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FireSimulationComparisonFormatterTest {
-    private val base = FinanceCalculator.calculate(FinancialInputData.usAverageData(), today = LocalDate.of(2026, 11, 6)).copy(
+    private val base = FinanceCalculator.calculate(FinancialInputData.illustrativeData(), today = LocalDate.of(2026, 11, 6)).copy(
         fireStatus = FireStatus.REACHABLE, yearsToRetirement = 24.0, retirementAge = 62.0
     )
 

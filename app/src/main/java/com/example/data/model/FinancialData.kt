@@ -4,7 +4,7 @@ import com.example.domain.model.FinancialAssessmentId
 import com.example.domain.model.FinancialAssessmentResult
 
 data class FinancialInputData(
-    // Среднестатистические данные жителя США (US Federal Reserve / BLS)
+    // Демонстрационные значения профиля.
     val monthlyIncome: Double = 6_000.0,
     val monthlyExpenses: Double = 4_800.0,
     val liquidAssets: Double = 15_000.0,
@@ -20,10 +20,9 @@ data class FinancialInputData(
     val includeFinancialInEmergencyFund: Boolean = false
 ) {
     companion object {
-        // Средние показатели жителя США (US Average Data)
-        fun usAverageData(): FinancialInputData = FinancialInputData()
+        fun illustrativeData(): FinancialInputData = FinancialInputData()
 
-        fun defaultData(): FinancialInputData = usAverageData()
+        fun defaultData(): FinancialInputData = illustrativeData()
     }
 }
 

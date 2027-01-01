@@ -56,7 +56,7 @@ class FireAccessibilityRobolectricTest {
 
     @Test
     fun `chart and sliders expose localized data and preserve adjustment actions`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val language = mutableStateOf(AppLanguage.EN)
         val simulation = mutableStateOf(FireSimulationState())
@@ -216,7 +216,7 @@ class FireAccessibilityRobolectricTest {
                     LocalAppStrings provides getAppStrings(language.value)
                 ) {
                     ScenarioTogglesPanel(
-                        FireScenarioToggles(), FinancialInputData.usAverageData(), {},
+                        FireScenarioToggles(), FinancialInputData.illustrativeData(), {},
                         modifier = Modifier.verticalScroll(rememberScrollState())
                     )
                 }

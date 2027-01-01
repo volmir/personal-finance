@@ -141,7 +141,7 @@ class MetricsScreenRobolectricTest {
     @Test
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `zero expenses hide ratio fallbacks and keep the actual emergency fund amount`() {
-        val base = FinancialInputData.usAverageData().copy(
+        val base = FinancialInputData.illustrativeData().copy(
             liquidAssets = 12_000.0,
             includeFinancialInEmergencyFund = false
         )
@@ -235,7 +235,7 @@ class MetricsScreenRobolectricTest {
 
     @Test
     fun `invalid birth date shows unavailable Fidelity subtitle in every language`() {
-        val input = FinancialInputData.usAverageData().copy(birthDate = "invalid-date")
+        val input = FinancialInputData.illustrativeData().copy(birthDate = "invalid-date")
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val language = mutableStateOf(AppLanguage.RU)
         composeRule.setContent {
@@ -264,7 +264,7 @@ class MetricsScreenRobolectricTest {
 
     @Test
     fun `zero cash flow subtitle says income equals expenses in every language`() {
-        val input = FinancialInputData.usAverageData().copy(monthlyIncome = 4_800.0, monthlyExpenses = 4_800.0)
+        val input = FinancialInputData.illustrativeData().copy(monthlyIncome = 4_800.0, monthlyExpenses = 4_800.0)
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val language = mutableStateOf(AppLanguage.RU)
         composeRule.setContent {

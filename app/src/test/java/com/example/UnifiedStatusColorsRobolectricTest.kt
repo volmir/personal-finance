@@ -295,7 +295,7 @@ class UnifiedStatusColorsRobolectricTest {
 
     @Test
     fun `negative audit component score and checked scenario switch match unified red`() {
-        val inputWithNonZeroLowSavingsScore = FinancialInputData.usAverageData().copy(
+        val inputWithNonZeroLowSavingsScore = FinancialInputData.illustrativeData().copy(
             monthlyIncome = 5_000.0,
             monthlyExpenses = 5_200.0,
             liquidAssets = 4_000.0, // safetyMonths = 0.77 -> score = 2 (негативный)
@@ -367,7 +367,7 @@ class UnifiedStatusColorsRobolectricTest {
 
     @Test
     fun `input validation error text preserves material error color separate from financial negative status`() {
-        val invalidDateInput = FinancialInputData.usAverageData().copy(
+        val invalidDateInput = FinancialInputData.illustrativeData().copy(
             birthDate = "invalid-date",
             monthlyIncome = 2_000.0,
             monthlyExpenses = 3_000.0

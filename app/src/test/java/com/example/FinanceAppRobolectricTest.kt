@@ -71,7 +71,7 @@ class FinanceAppRobolectricTest {
         val viewModel = createNewInstallViewModel()
         val initialInput = viewModel.inputData.value
         val rawPrefs = app.getSharedPreferences("user_finance_data", Context.MODE_PRIVATE)
-        assertEquals(FinancialInputData.usAverageData(), initialInput)
+        assertEquals(FinancialInputData.illustrativeData(), initialInput)
         assertFalse(rawPrefs.getBoolean("sample_data_notice_shown", false))
         composeRule.setContent { FinanceApp(viewModel) }
 
@@ -105,7 +105,7 @@ class FinanceAppRobolectricTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val rawPrefs = app.getSharedPreferences("user_finance_data", Context.MODE_PRIVATE)
         rawPrefs.edit().clear().commit()
-        val input = FinancialInputData.usAverageData().copy(monthlyIncome = 12_345.0)
+        val input = FinancialInputData.illustrativeData().copy(monthlyIncome = 12_345.0)
         LocalPreferencesManager(app).saveData(input)
         // Update from a version that saved data but had no one-time notice marker.
         assertTrue(rawPrefs.getBoolean("initialized", false))

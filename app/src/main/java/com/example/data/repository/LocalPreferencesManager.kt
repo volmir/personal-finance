@@ -81,8 +81,8 @@ class LocalPreferencesManager(context: Context) {
 
     fun loadData(): FinancialInputData {
         if (!prefs.getBoolean(KEY_INITIALIZED, false)) {
-            // First run: assign and persist default US average data
-            val defaultData = FinancialInputData.usAverageData()
+            // First run: assign and persist the illustrative profile
+            val defaultData = FinancialInputData.illustrativeData()
             saveData(defaultData)
             return defaultData
         }

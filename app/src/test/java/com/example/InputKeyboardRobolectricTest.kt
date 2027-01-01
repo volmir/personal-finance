@@ -47,7 +47,7 @@ class InputKeyboardRobolectricTest {
     }
 
     private fun showScreen(keyboard: Keyboard, onNavigate: () -> Unit = {}) {
-        val input = mutableStateOf(FinancialInputData.usAverageData())
+        val input = mutableStateOf(FinancialInputData.illustrativeData())
         composeRule.setContent {
             MaterialTheme {
                 CompositionLocalProvider(

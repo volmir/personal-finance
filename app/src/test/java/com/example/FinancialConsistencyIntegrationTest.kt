@@ -65,7 +65,7 @@ class FinancialConsistencyIntegrationTest {
     private data class Profile(val name: String, val input: FinancialInputData, val fireStatus: FireStatus? = null)
 
     private fun profiles(): List<Profile> {
-        val base = FinancialInputData.usAverageData()
+        val base = FinancialInputData.illustrativeData()
         return listOf(
             Profile("defaults", base),
             Profile("zero income", base.copy(monthlyIncome = 0.0)),
@@ -100,7 +100,7 @@ class FinancialConsistencyIntegrationTest {
 
     @Test
     fun `input rate and tax fields enforce shared bounds`() {
-        var input by mutableStateOf(FinancialInputData.usAverageData())
+        var input by mutableStateOf(FinancialInputData.illustrativeData())
         val strings = getAppStrings(AppLanguage.RU)
         composeRule.setContent {
             MaterialTheme {
@@ -217,7 +217,7 @@ class FinancialConsistencyIntegrationTest {
     fun `input and metrics screen value colors match status and availability for every profile`() {
         val lang = AppLanguage.RU
         val strings = getAppStrings(lang)
-        var input by mutableStateOf(FinancialInputData.usAverageData())
+        var input by mutableStateOf(FinancialInputData.illustrativeData())
         var metrics by mutableStateOf(FinanceCalculator.calculate(input, today = today))
         var showInput by mutableStateOf(true)
         var unavailableColor = Color.Unspecified
@@ -335,7 +335,7 @@ class FinancialConsistencyIntegrationTest {
         app.getSharedPreferences("user_finance_data", Context.MODE_PRIVATE).edit().clear().commit()
         val viewModel = MainViewModel(app, today)
 
-        assertEquals(FinancialInputData.usAverageData(), viewModel.inputData.value)
+        assertEquals(FinancialInputData.illustrativeData(), viewModel.inputData.value)
         assertEquals(viewModel.metrics.value, viewModel.simulatedMetrics.value)
         assertFiniteAndCoherent(viewModel.metrics.value, viewModel.trajectory.value)
         assertFiniteAndCoherent(viewModel.simulatedMetrics.value, viewModel.simulatedTrajectory.value)
@@ -365,10 +365,10 @@ class FinancialConsistencyIntegrationTest {
         val viewModel = MainViewModel(app, today)
 
         val cases = listOf(
-            "zero expenses" to FinancialInputData.usAverageData().copy(monthlyExpenses = 0.0),
-            "negative cashflow" to FinancialInputData.usAverageData().copy(monthlyIncome = 1_000.0, monthlyExpenses = 2_000.0),
-            "life expectancy at age" to FinancialInputData.usAverageData().copy(birthDate = "1988-06-15", lifeExpectancy = 38),
-            "invalid date" to FinancialInputData.usAverageData().copy(birthDate = "not-a-date")
+            "zero expenses" to FinancialInputData.illustrativeData().copy(monthlyExpenses = 0.0),
+            "negative cashflow" to FinancialInputData.illustrativeData().copy(monthlyIncome = 1_000.0, monthlyExpenses = 2_000.0),
+            "life expectancy at age" to FinancialInputData.illustrativeData().copy(birthDate = "1988-06-15", lifeExpectancy = 38),
+            "invalid date" to FinancialInputData.illustrativeData().copy(birthDate = "not-a-date")
         )
 
         cases.forEach { (label, input) ->
@@ -382,7 +382,7 @@ class FinancialConsistencyIntegrationTest {
         assertTrue(viewModel.trajectory.value.isEmpty()) // invalid birth date
 
         viewModel.updateInputData {
-            FinancialInputData.usAverageData().copy(birthDate = "1988-06-15", lifeExpectancy = 38)
+            FinancialInputData.illustrativeData().copy(birthDate = "1988-06-15", lifeExpectancy = 38)
         }
         assertTrue(viewModel.trajectory.value.isEmpty()) // no remaining horizon at age 38 on fixed today
     }

@@ -43,7 +43,7 @@ class FireScrollStateRobolectricTest {
     @Test
     fun `FIRE and Simulation have independent saveable list positions`() {
         val selectedSubtab = mutableStateOf(FireSubtab.BASE)
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val today = LocalDate.of(2026, 11, 6)
         val metrics = FinanceCalculator.calculate(input, today = today)
         val trajectory = FinanceCalculator.generateTrajectory(metrics, input, today = today)

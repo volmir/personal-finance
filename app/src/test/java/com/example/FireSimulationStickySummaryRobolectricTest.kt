@@ -74,7 +74,7 @@ class FireSimulationStickySummaryRobolectricTest {
 
     @Test
     fun `simulation starts with a sticky three row comparison instead of a duplicate hero`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val base = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6)).copy(
             fireStatus = FireStatus.REACHABLE, yearsToRetirement = 24.0, retirementAge = 62.0
         )
@@ -113,7 +113,7 @@ class FireSimulationStickySummaryRobolectricTest {
 
     @Test
     fun `active count includes each slider and reset restores a neutral base without arrows`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val base = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6)).copy(
             fireStatus = FireStatus.REACHABLE, yearsToRetirement = 24.0, retirementAge = 62.0
         )
@@ -160,7 +160,7 @@ class FireSimulationStickySummaryRobolectricTest {
     fun `comparison matrix at 360dp`() = assertComparisonMatrix()
 
     private fun assertComparisonMatrix() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val base = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6)).copy(
             fireStatus = FireStatus.REACHABLE, yearsToRetirement = 24.0, retirementAge = 62.0
         )
@@ -232,7 +232,7 @@ class FireSimulationStickySummaryRobolectricTest {
     fun `opaque sticky panel at 360dp`() = assertStickyPanel()
 
     private fun assertStickyPanel() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val base = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6)).copy(
             fireStatus = FireStatus.REACHABLE, yearsToRetirement = 24.0, retirementAge = 62.0
         )
@@ -370,7 +370,7 @@ class FireSimulationStickySummaryRobolectricTest {
 
     @Test
     fun `reset button keeps uniform gray text color independent of FIRE status and theme`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val base = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6)).copy(
             fireStatus = FireStatus.REACHABLE, yearsToRetirement = 24.0, retirementAge = 62.0
         )

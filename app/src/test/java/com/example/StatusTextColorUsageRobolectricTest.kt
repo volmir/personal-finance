@@ -70,7 +70,7 @@ class StatusTextColorUsageRobolectricTest {
 
     @Test
     fun `fire simulation comparison title uses readable status text in both themes`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = today)
         val faster = metrics.copy(
             yearsToRetirement = (metrics.yearsToRetirement - 2.0).coerceAtLeast(0.0),
@@ -118,7 +118,7 @@ class StatusTextColorUsageRobolectricTest {
 
     @Test
     fun `fire hero values use readable status text in both themes`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val baseMetrics = FinanceCalculator.calculate(input, today = today)
         val metrics = mutableStateOf(baseMetrics)
         val darkTheme = mutableStateOf(false)
@@ -185,7 +185,7 @@ class StatusTextColorUsageRobolectricTest {
 
     @Test
     fun `real return slider value uses status color by sign in both themes`() {
-        val baseInput = FinancialInputData.usAverageData().copy(
+        val baseInput = FinancialInputData.illustrativeData().copy(
             nominalReturnPercent = 4.0,
             inflationPercent = 4.0
         )
@@ -293,7 +293,7 @@ class StatusTextColorUsageRobolectricTest {
 
     @Test
     fun `scenario section counters and parameter badges use readable status text`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val scenarios = mutableStateOf(FireScenarioToggles(jobLoss = false))
 
         composeRule.setContent {
@@ -341,7 +341,7 @@ class StatusTextColorUsageRobolectricTest {
 
     @Test
     fun `auditor opinion counters keep readable status text in both themes`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = today)
         val opinion = AuditorAnalysisGenerator.generate(input, metrics, AppLanguage.RU)
         val darkTheme = mutableStateOf(false)

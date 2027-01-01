@@ -25,7 +25,7 @@ class ProjectionEngineTest {
 
     @Test
     fun `US job loss depletes the remaining reserves after a large expense during the first year`() {
-        val input = FinancialInputData.usAverageData().copy(liquidAssets = 0.0, financialAssets = 25_000.0)
+        val input = FinancialInputData.illustrativeData().copy(liquidAssets = 0.0, financialAssets = 25_000.0)
         val engine = ProjectionEngine(ProjectionParams.from(
             input,
             today = LocalDate.of(2026, 11, 25),
@@ -59,8 +59,8 @@ class ProjectionEngineTest {
     fun `job loss leaves zero income projections and immediate retirement unchanged`() {
         val today = LocalDate.of(2026, 11, 25)
         val inputs = listOf(
-            FinancialInputData.usAverageData().copy(monthlyIncome = 0.0),
-            FinancialInputData.usAverageData().copy(financialAssets = 5_000_000.0)
+            FinancialInputData.illustrativeData().copy(monthlyIncome = 0.0),
+            FinancialInputData.illustrativeData().copy(financialAssets = 5_000_000.0)
         )
         for (input in inputs) {
             val reduction = AnnualIncomeReduction(input.monthlyIncome * 12.0, 1.0)
@@ -344,7 +344,7 @@ class ProjectionEngineTest {
     @Test
     fun `technical horizon from metrics keeps an unreachable trajectory in accumulation`() {
         val today = LocalDate.of(2026, 11, 30)
-        val input = FinancialInputData.usAverageData().copy(
+        val input = FinancialInputData.illustrativeData().copy(
             birthDate = today.minusYears(40).toString(),
             lifeExpectancy = 43,
             liquidAssets = 0.0,

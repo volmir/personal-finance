@@ -49,7 +49,7 @@ class CapitalAndAuditConsistencyTest {
             ) else emptyList()
 
             for (case in cases) {
-                val input = FinancialInputData.usAverageData().copy(
+                val input = FinancialInputData.illustrativeData().copy(
                     currencySymbol = currency, liquidAssets = case.assets, financialAssets = 0.0,
                     propertyAssets = 0.0, liabilities = case.debt
                 )
@@ -82,7 +82,7 @@ class CapitalAndAuditConsistencyTest {
 
     @Test
     fun `debt below currency precision keeps the raw ratio and rounded net worth`() {
-        val input = FinancialInputData.usAverageData().copy(
+        val input = FinancialInputData.illustrativeData().copy(
             currencySymbol = "€", liquidAssets = 100.0, financialAssets = 0.0,
             propertyAssets = 0.0, liabilities = 30.004
         )
@@ -110,7 +110,7 @@ class CapitalAndAuditConsistencyTest {
             }
             val scenarioDebt = if (index % 2 == 0) 0.0 else scenarioRandom.nextDouble(0.0, 1e12)
             val liabilities = originalDebt + scenarioDebt
-            val input = FinancialInputData.usAverageData().copy(
+            val input = FinancialInputData.illustrativeData().copy(
                 liquidAssets = liquid, financialAssets = financial, propertyAssets = property, liabilities = liabilities
             )
             val expected = liquid + financial - maxOf(0.0, originalDebt - property) - scenarioDebt
@@ -124,7 +124,7 @@ class CapitalAndAuditConsistencyTest {
 
     @Test
     fun `base FIRE position preserves the sign across property and asset coverage boundaries`() {
-        val standard = FinancialInputData.usAverageData()
+        val standard = FinancialInputData.illustrativeData()
         for ((debt, position) in listOf(
             0.0 to 55_000.0, 280_000.0 to 55_000.0, 335_000.0 to 0.0,
             400_000.0 to -65_000.0, 2_000_000.0 to -1_665_000.0
@@ -136,7 +136,7 @@ class CapitalAndAuditConsistencyTest {
 
     @Test
     fun `FIRE accounts for uncovered expenses and the property remaining after a sale`() {
-        val base = FinancialInputData.usAverageData()
+        val base = FinancialInputData.illustrativeData()
         val stressed = base.copy(liquidAssets = 0.0, financialAssets = 0.0, liabilities = 325_000.0)
         assertEquals(-145_000.0, ProjectionParams.fireStartCapital(stressed, 145_000.0), 0.0)
         assertEquals(-265_000.0,
@@ -148,7 +148,7 @@ class CapitalAndAuditConsistencyTest {
     @Test
     fun `remaining property cannot cover an expense shortfall after sale and inheritance`() {
         // Продажа добавила 120 000 к L и уменьшила P на ту же сумму. Наследство добавило ещё 72 000.
-        val afterWindfalls = FinancialInputData.usAverageData().copy(liquidAssets = 207_000.0, propertyAssets = 160_000.0)
+        val afterWindfalls = FinancialInputData.illustrativeData().copy(liquidAssets = 207_000.0, propertyAssets = 160_000.0)
         val coverage = coverOneOffExpense(afterWindfalls.liquidAssets, afterWindfalls.financialAssets, 250_000.0)
         assertEquals(3_000.0, coverage.uncoveredDebt, 0.0)
         for ((originalDebt, expectedFire, expectedFidelity) in listOf(
@@ -173,7 +173,7 @@ class CapitalAndAuditConsistencyTest {
 
     @Test
     fun `scenario debt must be within total liabilities`() {
-        val input = FinancialInputData.usAverageData().copy(liabilities = 100.0)
+        val input = FinancialInputData.illustrativeData().copy(liabilities = 100.0)
         assertEquals(54_900.0, ProjectionParams.fireStartCapital(input, 100.0), 0.0)
         for (debt in listOf(-0.01, 100.01, Double.NaN, Double.POSITIVE_INFINITY)) {
             assertThrows(IllegalArgumentException::class.java) { ProjectionParams.fireStartCapital(input, debt) }
@@ -190,8 +190,8 @@ class CapitalAndAuditConsistencyTest {
             }
         }
         for (input in listOf(
-            FinancialInputData.usAverageData().copy(birthDate = "invalid-date"),
-            FinancialInputData.usAverageData().copy(monthlyIncome = 0.0)
+            FinancialInputData.illustrativeData().copy(birthDate = "invalid-date"),
+            FinancialInputData.illustrativeData().copy(monthlyIncome = 0.0)
         )) {
             val metrics = FinanceCalculator.calculate(input, today = today)
             assertTrue(!metrics.isFidelityAvailable)
@@ -209,7 +209,7 @@ class CapitalAndAuditConsistencyTest {
         val seenGroups = mutableSetOf<AuditIndicatorStatus>()
         repeat(100) { index ->
             val inflation = random.nextDouble(0.0, 10.0)
-            val input = FinancialInputData.usAverageData().copy(
+            val input = FinancialInputData.illustrativeData().copy(
                 birthDate = if (index % 17 == 0) "invalid-date" else today.minusYears(random.nextLong(18, 100)).toString(),
                 monthlyIncome = if (index % 7 == 0) 0.0 else random.nextDouble(0.0, 20_000.0),
                 monthlyExpenses = if (index % 11 == 0) 0.0 else random.nextDouble(0.0, 20_000.0),
@@ -272,7 +272,7 @@ class CapitalAndAuditConsistencyTest {
     @Test
     fun `calculated total remains green with neutral CFS at both ends of the neutral interval`() {
         for ((cfs, expectedTotal) in listOf(2.0 to 8.3, 3.0 to 8.4, 4.99 to 8.7)) {
-            val input = FinancialInputData.usAverageData().copy(
+            val input = FinancialInputData.illustrativeData().copy(
                 monthlyIncome = 10_000.0, monthlyExpenses = 5_000.0,
                 liquidAssets = 60_000.0, financialAssets = cfs * 60_000.0 - 60_000.0,
                 propertyAssets = 0.0, liabilities = 0.0, includeFinancialInEmergencyFund = true

@@ -80,7 +80,7 @@ class InputDataScreenRobolectricTest {
     @Test
     fun `assets and real return formulas use independent hints and restore after scrolling and recreation`() {
         val restoration = StateRestorationTester(composeRule)
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         restoration.setContent {
             MaterialTheme {
                 CompositionLocalProvider(LocalAppStrings provides StringsRu) {
@@ -170,7 +170,7 @@ class InputDataScreenRobolectricTest {
         val dark = mutableStateOf(false)
         val assetsExpanded = mutableStateOf(false)
         val investmentsExpanded = mutableStateOf(false)
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = today)
         var expectedStyle = androidx.compose.ui.text.TextStyle.Default
         composeRule.setContent {
@@ -295,7 +295,7 @@ class InputDataScreenRobolectricTest {
 
     @Test
     fun `birth date is localized outside editing and ISO input remains unchanged`() {
-        val input = mutableStateOf(FinancialInputData.usAverageData().copy(birthDate = "2000-01-02"))
+        val input = mutableStateOf(FinancialInputData.illustrativeData().copy(birthDate = "2000-01-02"))
         val language = mutableStateOf(AppLanguage.RU)
         showInput(input, language)
         for (lang in listOf(AppLanguage.RU, AppLanguage.EN, AppLanguage.DE)) {
@@ -316,7 +316,7 @@ class InputDataScreenRobolectricTest {
 
     @Test
     fun `invalid and empty life expectancy show the saved calculation value in every language`() {
-        val input = mutableStateOf(FinancialInputData.usAverageData())
+        val input = mutableStateOf(FinancialInputData.illustrativeData())
         val language = mutableStateOf(AppLanguage.RU)
         val usedValues = mapOf(
             AppLanguage.RU to "В расчётах: 82 года",
@@ -345,7 +345,7 @@ class InputDataScreenRobolectricTest {
 
     @Test
     fun `changing birth date exhausts the saved horizon and marks life expectancy invalid`() {
-        val input = mutableStateOf(FinancialInputData.usAverageData())
+        val input = mutableStateOf(FinancialInputData.illustrativeData())
         showInput(input, mutableStateOf(AppLanguage.RU))
         for (birthDate in listOf("1944-11-06", "1943-11-06")) {
             composeRule.onNodeWithTag("input_birth_date").performTextClearance()
@@ -363,7 +363,7 @@ class InputDataScreenRobolectricTest {
 
     @Test
     fun `invalid birth date shows unavailable horizon in every language`() {
-        val input = mutableStateOf(FinancialInputData.usAverageData().copy(birthDate = "invalid-date"))
+        val input = mutableStateOf(FinancialInputData.illustrativeData().copy(birthDate = "invalid-date"))
         val language = mutableStateOf(AppLanguage.RU)
         showInput(input, language)
         assertFalse(FinanceCalculator.calculate(input.value, today = today).isAgeValid)
@@ -412,7 +412,7 @@ class InputDataScreenRobolectricTest {
     @Test
     fun `horizon row displays formula with unified style, main result, and numeric substitution across languages and themes`() {
         val input = mutableStateOf(
-            FinancialInputData.usAverageData().copy(
+            FinancialInputData.illustrativeData().copy(
                 birthDate = today.minusYears(38).toString(),
                 lifeExpectancy = 82
             )
@@ -519,7 +519,7 @@ class InputDataScreenRobolectricTest {
     @Test
     fun `horizon row has no clipping or overlap in standard and long text locales`() {
         val input = mutableStateOf(
-            FinancialInputData.usAverageData().copy(
+            FinancialInputData.illustrativeData().copy(
                 birthDate = today.minusYears(38).toString(),
                 lifeExpectancy = 82
             )

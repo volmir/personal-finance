@@ -146,7 +146,7 @@ class FinanceCalculatorTest {
 
     @Test
     fun testUSAverageDefaultsAndBaselineMetrics() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val today = LocalDate.of(2026, 11, 30)
         val metrics = FinanceCalculator.calculate(input, today = today)
         val withFinancialAssets = input.copy(includeFinancialInEmergencyFund = true)
@@ -216,7 +216,7 @@ class FinanceCalculatorTest {
         )
 
         for (case in cases) {
-            val input = FinancialInputData.usAverageData().copy(liabilities = case.liabilities)
+            val input = FinancialInputData.illustrativeData().copy(liabilities = case.liabilities)
             val metrics = FinanceCalculator.calculate(input, today = today)
             val engine = ProjectionEngine(ProjectionParams.from(input, today = today))
             val label = "liabilities=${case.liabilities}"
@@ -246,7 +246,7 @@ class FinanceCalculatorTest {
         )
 
         val today = LocalDate.of(2026, 11, 25)
-        val standard = FinancialInputData.usAverageData()
+        val standard = FinancialInputData.illustrativeData()
         val cases = listOf(
             Case(0.0, 15_000.0, 40_000.0, 0.0, 23.75),
             Case(30_000.0, 0.0, 25_000.0, 0.0, 24.99),
@@ -299,7 +299,7 @@ class FinanceCalculatorTest {
     @Test
     fun `rising debt or immediate spending can move FIRE from now to later to unreachable`() {
         val today = LocalDate.of(2026, 11, 25)
-        val base = FinancialInputData.usAverageData().copy(liquidAssets = 2_000_000.0, financialAssets = 0.0)
+        val base = FinancialInputData.illustrativeData().copy(liquidAssets = 2_000_000.0, financialAssets = 0.0)
         val cases = listOf(
             0.0 to FireStatus.REACHED_NOW,
             1_800_000.0 to FireStatus.REACHABLE,
@@ -334,7 +334,7 @@ class FinanceCalculatorTest {
 
     @Test
     fun `extra monthly cash flow increases savings and projection without changing income target`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
 
         val baseMetrics = FinanceCalculator.calculate(input)
         val extraMetrics = FinanceCalculator.calculate(input, extraMonthlyCashFlow = 2_000.0)
@@ -498,7 +498,7 @@ class FinanceCalculatorTest {
     fun testFireCapitalInvestableAssetsAndUnsecuredDebts() {
         // Дефолтные данные: имущество 280 000, долги 180 000
         // Результат совпадает со случаем без имущества и долгов, так как долг покрыт имуществом
-        val usDefault = FinancialInputData.usAverageData()
+        val usDefault = FinancialInputData.illustrativeData()
         val usMetrics = FinanceCalculator.calculate(usDefault)
         val noPropNoDebt = usDefault.copy(propertyAssets = 0.0, liabilities = 0.0)
         val noPropNoDebtMetrics = FinanceCalculator.calculate(noPropNoDebt)

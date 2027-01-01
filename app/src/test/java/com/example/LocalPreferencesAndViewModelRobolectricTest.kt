@@ -102,7 +102,7 @@ class LocalPreferencesAndViewModelRobolectricTest {
         val prefs = context.getSharedPreferences("user_finance_data", Context.MODE_PRIVATE)
         prefs.edit().clear().commit()
         val manager = LocalPreferencesManager(context)
-        val expected = FinancialInputData.usAverageData()
+        val expected = FinancialInputData.illustrativeData()
         manager.saveData(expected)
         prefs.edit().putBoolean("include_property_fire", true).commit()
 
@@ -245,7 +245,7 @@ class LocalPreferencesAndViewModelRobolectricTest {
         assertTrue(manager.isFirstLaunch())
         assertFalse(LocalPreferencesManager(context).shouldShowSampleDataNotice())
 
-        assertEquals(FinancialInputData.usAverageData(), manager.loadData())
+        assertEquals(FinancialInputData.illustrativeData(), manager.loadData())
         assertFalse(LocalPreferencesManager(context).shouldShowSampleDataNotice())
 
         // Clearing all app data creates a new install again.

@@ -56,7 +56,7 @@ class LocalizationReleaseTextTest {
             AppLanguage.IT to "Finanza Personale",
             AppLanguage.ES to "Finanzas Personales"
         )
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = today)
         for ((lang, oldName) in oldNames) {
             val strings = getAppStrings(lang)
@@ -133,7 +133,7 @@ class LocalizationReleaseTextTest {
             AppLanguage.IT to ("L'imposta sulle plusvalenze è stimata in modo semplificato" to "senza considerare imposte"),
             AppLanguage.ES to ("El impuesto sobre las plusvalías se estima de forma simplificada" to "sin contemplar impuestos")
         )
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         for ((lang, phrasesForLanguage) in phrases) {
             val strings = getAppStrings(lang)
             val body = strings.fireAssumptionsBody(
@@ -203,7 +203,7 @@ class LocalizationReleaseTextTest {
             AppLanguage.ES to "Se ha alcanzado el umbral de CFS de 30."
         )
         for (cfs in listOf(FinancialMetricEvaluator.CFS_THRESHOLD_STABILITY, FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE)) {
-            val input = FinancialInputData.usAverageData().copy(
+            val input = FinancialInputData.illustrativeData().copy(
                 monthlyExpenses = 1_000.0, liquidAssets = 0.0, financialAssets = 0.0,
                 propertyAssets = cfs * 12_000.0, liabilities = 0.0
             )
@@ -232,14 +232,14 @@ class LocalizationReleaseTextTest {
         )
         for ((lang, balance) in balances) {
             // netWorth == 0 (assets = liabilities = 1_000.0)
-            val inputZero = FinancialInputData.usAverageData().copy(liquidAssets = 1_000.0, financialAssets = 0.0, propertyAssets = 0.0, liabilities = 1_000.0)
+            val inputZero = FinancialInputData.illustrativeData().copy(liquidAssets = 1_000.0, financialAssets = 0.0, propertyAssets = 0.0, liabilities = 1_000.0)
             val metricsZero = FinanceCalculator.calculate(inputZero, today = today)
             val itemZero = AuditorAnalysisGenerator.generate(inputZero, metricsZero, lang).neutral.single { it.id == "net_worth" }
             assertEquals(String.format(Locale.ROOT, getAppStrings(lang).auditNetWorthBalanced, Formatters.formatMoney(0.0, inputZero.currencySymbol, lang), "30"), itemZero.text)
             assertTrue("$lang: ${itemZero.text}", itemZero.text.endsWith(balance))
 
             // netWorth = 10% of assets (assets = 1_000.0, liabilities = 900.0 -> netWorth = 100.0)
-            val inputTenPercent = FinancialInputData.usAverageData().copy(liquidAssets = 1_000.0, financialAssets = 0.0, propertyAssets = 0.0, liabilities = 900.0)
+            val inputTenPercent = FinancialInputData.illustrativeData().copy(liquidAssets = 1_000.0, financialAssets = 0.0, propertyAssets = 0.0, liabilities = 900.0)
             val metricsTenPercent = FinanceCalculator.calculate(inputTenPercent, today = today)
             val itemTenPercent = AuditorAnalysisGenerator.generate(inputTenPercent, metricsTenPercent, lang).neutral.single { it.id == "net_worth" }
             assertEquals(String.format(Locale.ROOT, getAppStrings(lang).auditNetWorthBalanced, Formatters.formatMoney(100.0, inputTenPercent.currencySymbol, lang), "30"), itemTenPercent.text)
@@ -267,7 +267,7 @@ class LocalizationReleaseTextTest {
             AppLanguage.IT to "il patrimonio netto rappresenta almeno il 70% del totale attivo",
             AppLanguage.ES to "el patrimonio neto representa al menos el 70\u00a0% de los activos totales"
         )
-        val base = FinancialInputData.usAverageData().copy(
+        val base = FinancialInputData.illustrativeData().copy(
             currencySymbol = "€", liquidAssets = 0.0,
             financialAssets = 0.0, propertyAssets = 100.0, liabilities = 30.0
         )
@@ -297,7 +297,7 @@ class LocalizationReleaseTextTest {
             assertEquals("$age $word", strings.fireLifeExpectancyValue(age))
             assertEquals("$age $word", strings.horizonValueFormat(age, age))
             assertEquals("Возраст: $age $word | Множитель: 0,50x", strings.metricFidelitySubFormat(age, "0,50"))
-            val input = FinancialInputData.usAverageData().copy(birthDate = today.minusYears(age.toLong()).toString(), lifeExpectancy = age + 1)
+            val input = FinancialInputData.illustrativeData().copy(birthDate = today.minusYears(age.toLong()).toString(), lifeExpectancy = age + 1)
             val metrics = FinanceCalculator.calculate(input, today = today)
             val export = AuditorAnalysisGenerator.generateExportSummary(input, metrics, AppLanguage.RU)
             assertTrue(export.contains("• Возраст: $age $word (дожитие: ${age + 1} ${strings.plural(age + 1, strings.yearPluralForms)}, горизонт: 1 год)"))

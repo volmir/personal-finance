@@ -56,7 +56,7 @@ class MainViewModelRobolectricTest {
         val viewModel = MainViewModel(app) { today }
         assertTrue(viewModel.showSampleDataNotice.value)
         val input = viewModel.inputData.value
-        assertEquals(FinancialInputData.usAverageData(), input)
+        assertEquals(FinancialInputData.illustrativeData(), input)
         assertFalse(input.includeFinancialInEmergencyFund)
 
         // The first actual display persists the marker while the dialog remains open.
@@ -92,7 +92,7 @@ class MainViewModelRobolectricTest {
     @Test
     fun `legacy install without the emergency fund key keeps its data and skips the sample notice`() {
         val prefs = LocalPreferencesManager(app)
-        val input = FinancialInputData.usAverageData().copy(monthlyIncome = 12_345.0, includeFinancialInEmergencyFund = true)
+        val input = FinancialInputData.illustrativeData().copy(monthlyIncome = 12_345.0, includeFinancialInEmergencyFund = true)
         prefs.saveData(input)
         val rawPrefs = app.getSharedPreferences("user_finance_data", Context.MODE_PRIVATE)
         rawPrefs.edit().remove("include_financial_emergency").commit()
@@ -150,7 +150,7 @@ class MainViewModelRobolectricTest {
 
         val freshInstall = MainViewModel(app) { today }
         assertTrue(freshInstall.showSampleDataNotice.value)
-        assertEquals(FinancialInputData.usAverageData(), freshInstall.inputData.value)
+        assertEquals(FinancialInputData.illustrativeData(), freshInstall.inputData.value)
         freshInstall.dismissSampleDataNotice()
         assertFalse(MainViewModel(app) { today }.showSampleDataNotice.value)
         freshInstall.flushPendingSave()
@@ -284,7 +284,7 @@ class MainViewModelRobolectricTest {
         )
         val metricFields = CalculatedMetrics::class.java.declaredFields.filter { it.type == Double::class.javaPrimitiveType }
         for (raw in listOf("NaN", "Infinity", "-Infinity", "-5", "abc", (Formatters.MAX_INPUT_VALUE + 1.0).toString())) {
-            manager.saveData(FinancialInputData.usAverageData())
+            manager.saveData(FinancialInputData.illustrativeData())
             prefs.edit().apply {
                 numericKeys.forEach { putString(it, raw) }
                 putInt("life_expectancy", 500)

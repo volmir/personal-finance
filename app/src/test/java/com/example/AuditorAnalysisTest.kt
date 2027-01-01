@@ -23,7 +23,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun `zero cash flow stays negative with a warning and explanation in every language`() {
-        val input = FinancialInputData.usAverageData().copy(monthlyIncome = 4_800.0, monthlyExpenses = 4_800.0)
+        val input = FinancialInputData.illustrativeData().copy(monthlyIncome = 4_800.0, monthlyExpenses = 4_800.0)
         val metrics = FinanceCalculator.calculate(input, today = java.time.LocalDate.of(2026, 11, 6))
         val explanations = mapOf(
             AppLanguage.RU to "Свободного ресурса для накоплений нет, поэтому показатель негативный.",
@@ -52,7 +52,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun `three percent surplus keeps its audit text and is neutral in the export and summary`() {
-        val input = FinancialInputData.usAverageData().copy(monthlyIncome = 6_000.0, monthlyExpenses = 5_820.0)
+        val input = FinancialInputData.illustrativeData().copy(monthlyIncome = 6_000.0, monthlyExpenses = 5_820.0)
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         assertEquals(180.0, metrics.cashFlow, 0.0)
         assertEquals(3.0, metrics.savingsRate, 0.0)
@@ -84,7 +84,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun `net worth audit matches shared screen status and preserves text for all asset shares`() {
-        val defaults = FinancialInputData.usAverageData()
+        val defaults = FinancialInputData.illustrativeData()
         val base = defaults.copy(liquidAssets = 100.0, financialAssets = 0.0, propertyAssets = 0.0)
         val cases = listOf(
             base.copy(liabilities = 30.0) to AuditIndicatorStatus.POSITIVE,
@@ -127,7 +127,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun `export rounds available FIRE capital and preserves current money precision`() {
-        val input = FinancialInputData.usAverageData().copy(monthlyIncome = 8_000.58)
+        val input = FinancialInputData.illustrativeData().copy(monthlyIncome = 8_000.58)
         val baseMetrics = FinanceCalculator.calculate(input, today = java.time.LocalDate.of(2026, 11, 1))
         val targetCapital = 803_009.58
         assertEquals(FireStatus.REACHABLE, baseMetrics.fireStatus)
@@ -190,7 +190,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun testAuditorAnalysisAllMetricsGrouping() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val today = LocalDate.of(2026, 11, 30)
         val metrics = FinanceCalculator.calculate(input, today = today)
 
@@ -243,7 +243,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun `unscored reserve and capital ratios explain zero expenses without displaying fallback values`() {
-        val input = FinancialInputData.usAverageData().copy(monthlyExpenses = 0.0)
+        val input = FinancialInputData.illustrativeData().copy(monthlyExpenses = 0.0)
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val expectedUnavailable = setOf(
             FinancialAssessmentId.EMERGENCY_FUND, FinancialAssessmentId.SAFETY_MONTHS, FinancialAssessmentId.CFS
@@ -284,7 +284,7 @@ class AuditorAnalysisTest {
             AppLanguage.IT to ("Con le ipotesi inserite" to "Se è previsto un prelievo dai risparmi"),
             AppLanguage.ES to ("Con los supuestos introducidos" to "Si está previsto usar los ahorros")
         )
-        val input = FinancialInputData.usAverageData().copy(monthlyIncome = 1_000.0, monthlyExpenses = 2_000.0, inflationPercent = 3.0)
+        val input = FinancialInputData.illustrativeData().copy(monthlyIncome = 1_000.0, monthlyExpenses = 2_000.0, inflationPercent = 3.0)
         for ((status, nominalReturn) in listOf(
             AuditIndicatorStatus.POSITIVE to 6.0,
             AuditIndicatorStatus.NEUTRAL to 3.0,
@@ -306,7 +306,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun testExportSummaryContents() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input)
 
         val export = AuditorAnalysisGenerator.generateExportSummary(input, metrics, AppLanguage.RU)
@@ -400,7 +400,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun testAnalyticsShareIncludesModelAssumptionsBeforeLegalDisclaimer() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input)
         val opinion = AuditorAnalysisGenerator.generate(input, metrics, AppLanguage.RU)
         val export = opinion.toFormattedShareText(input, metrics, AppLanguage.RU)
@@ -478,7 +478,7 @@ class AuditorAnalysisTest {
 
     @Test
     fun testAnalyticsShareExportsCfsWithIcon() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input)
         for (lang in AppLanguage.values()) {
             val opinion = AuditorAnalysisGenerator.generate(input, metrics, lang)

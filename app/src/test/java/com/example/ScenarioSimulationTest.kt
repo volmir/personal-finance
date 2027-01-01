@@ -211,7 +211,7 @@ class ScenarioSimulationTest {
 
     @Test
     fun testSimulatorDynamicScalesRecalculation() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = today)
 
         val savingsConfig = SimulatorScaleCalculator.calculateSavingsConfig(
@@ -313,7 +313,7 @@ class ScenarioSimulationTest {
 
     @Test
     fun `job loss and large expense affect different parts of the US projection`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val viewModel = createViewModel(input, LocalDate.of(2026, 11, 25))
         val base = viewModel.metrics.value
         assertEquals(23.75, base.yearsToRetirement, 0.0)
@@ -606,7 +606,7 @@ class ScenarioSimulationTest {
 
     @Test
     fun `partial property sale transfers value and uses only the remaining property for original debt`() {
-        val viewModel = createViewModel(FinancialInputData.usAverageData(), LocalDate.of(2026, 11, 25))
+        val viewModel = createViewModel(FinancialInputData.illustrativeData(), LocalDate.of(2026, 11, 25))
         for ((debt, expectedPosition) in listOf(
             120_000.0 to 175_000.0, 180_000.0 to 155_000.0, 300_000.0 to 35_000.0
         )) {
@@ -625,7 +625,7 @@ class ScenarioSimulationTest {
 
     @Test
     fun `uncovered one off expense delays FIRE and reduces the projected capital without changing base input`() {
-        val input = FinancialInputData.usAverageData().copy(
+        val input = FinancialInputData.illustrativeData().copy(
             monthlyIncome = 40_000.0,
             monthlyExpenses = 30_000.0,
             birthDate = "1990-01-01",

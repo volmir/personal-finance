@@ -73,7 +73,7 @@ class FireRetirementScreenRobolectricTest {
     @Config(qualifiers = "ru-w360dp-h800dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `numeric base hero aligns label and years to content edges`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val calculated = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val metrics = calculated.copy(
             fireStatus = FireStatus.REACHABLE,
@@ -120,7 +120,7 @@ class FireRetirementScreenRobolectricTest {
     fun russianHeroTitleFitsAt360dp() = assertRussianHeroTitleFits(360)
 
     private fun assertRussianHeroTitleFits(widthDp: Int) {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val strings = getAppStrings(AppLanguage.RU)
         val fontScale = mutableStateOf(1f)
@@ -229,7 +229,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `FIRE birth date follows selected app language`() {
-        val input = FinancialInputData.usAverageData().copy(birthDate = "2000-01-02")
+        val input = FinancialInputData.illustrativeData().copy(birthDate = "2000-01-02")
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val language = mutableStateOf(AppLanguage.RU)
         composeRule.setContent {
@@ -254,7 +254,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `slider subtitles preserve scenario titles`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulated = metrics.copy(
             cashFlow = metrics.cashFlow + 100.0,
@@ -316,7 +316,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `base parameters live only in the FIRE subtab and show the base real return`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulated = metrics.copy(realReturnPercent = metrics.realReturnPercent + 1.0)
         val simulation = mutableStateOf(FireSimulationState())
@@ -358,7 +358,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `expense increase scenario is not shown in real return slider subtitle`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulation = FireSimulationState(
             realReturnAdjustment = 1.0,
@@ -401,7 +401,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `subtab selector switches selection and keeps simulation state intact`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulated = metrics.copy(realReturnPercent = metrics.realReturnPercent + 1.0)
         val simulation = mutableStateOf(
@@ -497,7 +497,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `simulation summary exists once in Simulation including zero changes`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulated = metrics.copy(realReturnPercent = metrics.realReturnPercent + 1.0)
         val simulation = mutableStateOf(FireSimulationState())
@@ -553,7 +553,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `simulator controls live only in the simulation subtab and keep their values`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulated = metrics.copy(realReturnPercent = metrics.realReturnPercent + 1.0)
         val simulation = mutableStateOf(FireSimulationState(extraMonthlySavings = 200.0))
@@ -643,7 +643,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `each internal subtab keeps only its own cards and FIRE explanations`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulated = metrics.copy(realReturnPercent = metrics.realReturnPercent + 1.0)
         val strings = getAppStrings(AppLanguage.RU)
@@ -713,7 +713,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `active change count and scenario info appear only in Simulation subtab`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulated = metrics.copy(yearsToRetirement = (metrics.yearsToRetirement - 2.0).coerceAtLeast(0.0))
         val activeSim = FireSimulationState(
@@ -786,7 +786,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `reset button has accessible touch target decorative icon and triggers reset`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val simulated = metrics.copy(yearsToRetirement = (metrics.yearsToRetirement - 1.0).coerceAtLeast(0.0))
         val simulation = mutableStateOf(FireSimulationState(extraMonthlySavings = 200.0))
@@ -848,7 +848,7 @@ class FireRetirementScreenRobolectricTest {
 
     @Test
     fun `hero status matrix across base and simulation subtabs never renders 0 for reached or sub-tenth`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val sampleMetrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
             .copy(retirementTargetCapital = 803_009.58)
         val baseMetrics = mutableStateOf(sampleMetrics)
@@ -1019,7 +1019,7 @@ class FireRetirementScreenRobolectricTest {
     @Config(qualifiers = "w360dp-h800dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `base hero and simulation status texts fit standard and long text locales`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val sampleMetrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val baseMetrics = mutableStateOf(sampleMetrics)
         val simMetrics = mutableStateOf(sampleMetrics)
@@ -1104,7 +1104,7 @@ class FireRetirementScreenRobolectricTest {
     @Config(qualifiers = "w360dp-h800dp-xxhdpi")
     @GraphicsMode(GraphicsMode.Mode.NATIVE)
     fun `retirement age rows fit both subtabs with long labels and themed unreachable color`() {
-        val input = FinancialInputData.usAverageData()
+        val input = FinancialInputData.illustrativeData()
         val sampleMetrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
         val baseMetrics = mutableStateOf(sampleMetrics.copy(fireStatus = FireStatus.UNREACHABLE))
         val simMetrics = mutableStateOf(sampleMetrics.copy(fireStatus = FireStatus.UNREACHABLE))
