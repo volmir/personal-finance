@@ -365,7 +365,7 @@ val StringsEn: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Financial Freedom Ratio (CFS)"
     override val metricCfsFormula: String = "(Net capital, including property / Annual expenses)"
-    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Net capital = all assets, including property, minus all debts. This metric does not mean you can live on income from your capital; the FIRE tab assesses that readiness and excludes property.\n\nMeasures how many years of baseline living expenses are covered by your net assets (net worth).\n\n• CFS < ${debt} — You are in net debt\n• CFS >= $debt and < $buffer — Minimal emergency cushion\n• CFS >= $buffer and < $neutral — Initial capital accumulation stage\n• CFS >= $neutral and < $positive — Long-term investing stage\n• CFS >= $positive and < $stability — Investment returns provide tangible income. Inflation impact grows\n• CFS >= ${stability} and < ${independence} — Solid financial stability. How do you value your irreplaceable time?\n• CFS >= ${independence} — Complete financial independence achieved" }
+    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Net worth is all assets, including property, minus all debts. When expenses are positive, CFS shows how many years of expenses the difference between all assets and debts can cover. Readiness to live on capital income is assessed on the FIRE tab.\n\n• CFS < $debt — Net worth is below zero\n• CFS >= $debt and < $buffer — Below the reserve threshold\n• CFS >= $buffer and < $neutral — Between the reserve and next thresholds\n• CFS >= $neutral and < $positive — Between the middle thresholds\n• CFS >= $positive and < $stability — Between the upper-middle thresholds\n• CFS >= $stability and < $independence — Below the highest threshold\n• CFS >= $independence — The CFS threshold has been reached" }
 
     override val metricRealReturnTitle: String = "Real Return on Capital, %"
     override val metricRealReturnFormula: String = "(1 + Nominal Return) / (1 + Inflation) - 1"
@@ -614,13 +614,13 @@ val StringsEn: AppStrings = object : AppStrings {
     override val shareScoreReportTitle: String = "📊 Financial Report & Capital Audit:"
 
     // CFS Stage descriptions
-    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — You are in debt" }
-    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt and < $buffer — You have a minimal emergency buffer" }
-    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer and < $neutral — You have started building financial capital" }
-    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral and < $positive — You can begin engaging in long-term investing" }
-    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive and < $stability — Investment returns provide significant income. Inflation affects capital more" }
-    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability and < $independence — Solid financial stability. How do you spend your irreplaceable time?" }
-    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — net capital, including property, exceeds $independence years of expenses" }
+    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Net debt" }
+    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt and < $buffer — Below the reserve threshold" }
+    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer and < $neutral — Between the reserve and next thresholds" }
+    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral and < $positive — Between middle thresholds" }
+    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive and < $stability — Between upper-middle thresholds" }
+    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability and < $independence — Below the highest threshold" }
+    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — The CFS threshold has been reached" }
 
     // Auditor Opinion Share Text
     override val auditShareHeaderTitle: String = "📋 AUDITOR OPINION ACROSS ALL INDICATORS"

@@ -170,19 +170,36 @@ class LocalizationReleaseTextTest {
             FinancialMetricEvaluator.CFS_NEUTRAL_THRESHOLD, FinancialMetricEvaluator.CFS_POSITIVE_THRESHOLD,
             FinancialMetricEvaluator.CFS_THRESHOLD_STABILITY, FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE
         )
+        val reachedThreshold = mapOf(
+            AppLanguage.RU to "Порог КФС достигнут",
+            AppLanguage.EN to "The CFS threshold has been reached",
+            AppLanguage.DE to "Der CFS-Schwellenwert ist erreicht",
+            AppLanguage.FR to "Le seuil du CFS est atteint",
+            AppLanguage.IT to "La soglia del CFS è raggiunta",
+            AppLanguage.ES to "Se ha alcanzado el umbral del CFS"
+        )
         for ((lang, conjunction) in conjunctions) {
             val strings = getAppStrings(lang)
             val thresholds = limits.map(strings::formatThreshold)
             val description = strings.metricCfsDesc(thresholds[0], thresholds[1], thresholds[2], thresholds[3], thresholds[4], thresholds[5])
-            val stages = listOf(strings.cfsStageBuffer, strings.cfsStageCapital, strings.cfsStageInvesting, strings.cfsStageReturns, strings.cfsStageStability)
             val prefix = if (lang == AppLanguage.RU) "КФС" else "CFS"
-            assertTrue(description.contains("$prefix < ${thresholds.first()}"))
-            assertTrue(description.contains("$prefix >= ${thresholds.last()}"))
-            for (index in stages.indices) {
-                val interval = "$prefix >= ${thresholds[index]} $conjunction < ${thresholds[index + 1]}"
-                assertTrue("$lang: $interval", description.contains(interval))
-                assertTrue("$lang stage $index", stages[index](thresholds[index], thresholds[index + 1]).startsWith(interval))
+            val intervals = buildList {
+                add("$prefix < ${thresholds.first()}")
+                thresholds.zipWithNext().forEach { (lower, upper) ->
+                    add("$prefix >= $lower $conjunction < $upper")
+                }
+                add("$prefix >= ${thresholds.last()}")
             }
+            val descriptionStages = description.lines().filter { it.startsWith("• ") }.map { it.removePrefix("• ") }
+            val stages = (listOf(limits.first() - 1.0) + limits).map { ratio ->
+                FinanceCalculator.getCfsStageDescription(ratio, lang)
+            }
+            assertEquals("$lang metric description", intervals, descriptionStages.map { it.substringBefore(" — ") })
+            assertEquals("$lang stage descriptions", intervals, stages.map { it.substringBefore(" — ") })
+            assertTrue("$lang: $description", description.substringBefore("\n\n").contains("FIRE"))
+            val topStage = "${intervals.last()} — ${reachedThreshold.getValue(lang)}"
+            assertTrue("$lang: ${descriptionStages.last()}", descriptionStages.last().equals(topStage, ignoreCase = true))
+            assertTrue("$lang: ${stages.last()}", stages.last().equals(topStage, ignoreCase = true))
             assertFalse(description.contains("<="))
             assertFalse(description.contains(".."))
         }

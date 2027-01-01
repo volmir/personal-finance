@@ -365,7 +365,7 @@ val StringsFr: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Taux de liberté financière (CFS)"
     override val metricCfsFormula: String = "(Patrimoine net, immobilier inclus / Dépenses annuelles)"
-    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Patrimoine net = ensemble des actifs, immobilier inclus, déduction faite des dettes. Cet indicateur n'implique pas que vous puissiez vivre des rentes du capital ; l'onglet FIRE évalue cette autonomie sans l'immobilier.\n\nMesure le nombre d'années de dépenses courantes couvertes par votre patrimoine net.\n\n• CFS < ${debt} — Situation de dette nette\n• CFS >= $debt et < $buffer — Épargne de sécurité minimale\n• CFS >= $buffer et < $neutral — Phase initiale d'accumulation de capital\n• CFS >= $neutral et < $positive — Phase d'investissement à long terme\n• CFS >= $positive et < $stability — Les rendements génèrent des revenus tangibles\n• CFS >= ${stability} et < ${independence} — Stabilité financière solide\n• CFS >= ${independence} — Indépendance financière totale atteinte" }
+    override val metricCfsDesc: (String, String, String, String, String, String) -> String = { debt, buffer, neutral, positive, stability, independence -> "Le patrimoine net correspond à tous les actifs, immobilier compris, moins toutes les dettes. Lorsque les dépenses sont positives, le CFS indique combien d’années de dépenses la différence entre tous les actifs et les dettes peut couvrir. La capacité à vivre des revenus du capital est évaluée dans l’onglet FIRE.\n\n• CFS < $debt — Patrimoine net inférieur à zéro\n• CFS >= $debt et < $buffer — Sous le seuil de réserve\n• CFS >= $buffer et < $neutral — Entre le seuil de réserve et le suivant\n• CFS >= $neutral et < $positive — Entre les seuils intermédiaires\n• CFS >= $positive et < $stability — Entre les seuils intermédiaires supérieurs\n• CFS >= $stability et < $independence — Sous le seuil le plus élevé\n• CFS >= $independence — Le seuil du CFS est atteint" }
 
     override val metricRealReturnTitle: String = "Rendement réel du capital, %"
     override val metricRealReturnFormula: String = "(1 + Rendement nominal) / (1 + Inflation) - 1"
@@ -613,13 +613,13 @@ val StringsFr: AppStrings = object : AppStrings {
     override val shareScoreReportTitle: String = "📊 Rapport Financier & Audit du Capital :"
 
     // CFS Stage descriptions
-    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Vous êtes en dette nette" }
-    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt et < $buffer — Vous disposez d'un coussin d'urgence minimal" }
-    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer et < $neutral — Début de constitution d'un capital financier" }
-    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral et < $positive — Vous pouvez commencer à investir sur le long terme" }
-    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive et < $stability — Les rendements génèrent des revenus notables. L'inflation pèse davantage sur le capital" }
-    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability et < $independence — Stabilité financière solide. Comment valorisez-vous votre temps irremplaçable ?" }
-    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Le patrimoine net, immobilier compris, dépasse $independence années de dépenses" }
+    override val cfsStageDebt: (String) -> String = { debt -> "CFS < $debt — Patrimoine net négatif" }
+    override val cfsStageBuffer: (String, String) -> String = { debt, buffer -> "CFS >= $debt et < $buffer — Sous le seuil de réserve" }
+    override val cfsStageCapital: (String, String) -> String = { buffer, neutral -> "CFS >= $buffer et < $neutral — Entre le seuil de réserve et le suivant" }
+    override val cfsStageInvesting: (String, String) -> String = { neutral, positive -> "CFS >= $neutral et < $positive — Entre les seuils intermédiaires" }
+    override val cfsStageReturns: (String, String) -> String = { positive, stability -> "CFS >= $positive et < $stability — Entre les seuils intermédiaires supérieurs" }
+    override val cfsStageStability: (String, String) -> String = { stability, independence -> "CFS >= $stability et < $independence — Sous le seuil le plus élevé" }
+    override val cfsStageIndependence: (String) -> String = { independence -> "CFS >= $independence — Le seuil du CFS est atteint" }
 
     // Auditor Opinion Share Text
     override val auditShareHeaderTitle: String = "📋 AVIS DE L'AUDITEUR SUR L'ENSEMBLE DES INDICATEURS"
