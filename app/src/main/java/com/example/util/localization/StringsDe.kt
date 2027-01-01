@@ -675,15 +675,7 @@ val StringsDe: AppStrings = object : AppStrings {
     override val auditFidelityNegativeLagging: String = "⚠️ Alters-Meilenstein (Fidelity-Benchmark: %1${'$'}s des Ziels): Rückstand gegenüber dem Altersrichtwert %2${'$'}s. Erhöhung der Sparquote empfohlen."
 
     override val auditCfsTitle: String = "Finanzielle Freiheitsquote"
-    override val auditCfsIndependence: (String, String) -> String = { cfs, independence -> "🎉 Finanzielle Freiheit (CFS: $cfs): Reinvermögen inklusive Immobilien übersteigt $independence Jahresausgaben." }
-    override val auditCfsStability: (String, String, String) -> String = { cfs, stability, independence -> "✅ Finanzielle Freiheit (CFS: $cfs): Reinvermögen inklusive Immobilien übersteigt $stability Jahresausgaben; nächste Stufe führt zur $independence-Jahres-Grenze." }
-    override val auditCfsGrowth: (String, String) -> String = { cfs, stability -> "✅ Finanzielle Freiheit (CFS: $cfs): Reinvermögen deckt mehrere Jahresausgaben ab. Nächstes Ziel: CFS > $stability." }
-    override val auditCfsInitial: String = "ℹ️ Finanzielle Freiheit (CFS: %1${'$'}s): Anfangsphase des Kapitalaufbaus (%2${'$'}s). Hauptaugenmerk liegt auf diszipliniertem Sparen."
-    override val auditCfsNegative: String = "🚨 Finanzielle Freiheit (CFS: %1${'$'}s): Negatives Verhältnis (%2${'$'}s). Schulden übersteigen alle Vermögenswerte inklusive Immobilien."
-    override val auditCfsBuffer: (String, String) -> String = { cfs, buffer -> "📈 Finanzielle Freiheit (CFS: $cfs): Reinvermögen deckt höchstens $buffer Jahresausgaben ab." }
-    override val auditCfsPathToIndependence: String = "Sie sind auf dem Weg zur Unabhängigkeit, aber noch ein Stück vom Ziel entfernt."
-    override val auditCfsCloseToIndependence: (percent: Int) -> String = { percent -> "Das Reinvermögen liegt bei rund $percent % des CFS-Zielwerts. Das Reinvermögen umfasst Immobilien; der FIRE-Tab bewertet, ob Sie von Kapitalerträgen leben können." }
-    override val auditCfsFinanciallyIndependent: (threshold: String) -> String = { threshold -> "Der CFS-Schwellenwert von $threshold ist erreicht. Das Reinvermögen umfasst Immobilien. Der FIRE-Tab bewertet, ob Sie von Kapitalerträgen leben können." }
+    override val auditCfsCoverage: String = "Der CFS zeigt, für wie viele Jahre das Reinvermögen einschließlich Immobilien die Ausgaben deckt. Der FIRE-Tab bewertet, ob Sie von Kapitalerträgen leben können."
 
     override val auditRealReturnTitle: String = "Reale Kapitalrendite"
     override val auditRealReturnPositive: String = "✅ Reale Kapitalrendite (+%1${'$'}s): Unter den eingegebenen Annahmen übersteigt die Rendite die Inflation (%2${'$'}s gegenüber %3${'$'}s). Die Kaufkraft steigt laut Prognose."
@@ -719,7 +711,7 @@ val StringsDe: AppStrings = object : AppStrings {
     override val exportSection3Title: String = "3. Punkteübersicht:"
     override val exportScoreTotalLine: String = "• Gesamtpunktzahl: %1${'$'}s"
 
-    override val exportSection4Title: String = "4. Finanzielle Freiheit, FIRE:"
+    override val exportSection4Title: String = "4. CFS und FIRE:"
     override val exportCfsLine: String = "• CFS: %1${'$'}s (%2${'$'}s)"
     override val exportFireTargetCapitalLine: String = "• FIRE-Zielkapital: %1${'$'}s"
     override val exportFireTimeToRetirementLine: String = "• Zeit bis zum Ruhestand: %1${'$'}s"
@@ -747,7 +739,7 @@ val StringsDe: AppStrings = object : AppStrings {
     override val assessmentSummaryStrengthDebtRatioLow: String = "die Schuldenlast ist im Verhältnis zum Vermögen niedrig"
     override val assessmentSummaryStrengthNetWorth: (String) -> String = { share -> "das Reinvermögen beträgt mindestens ${share} % des Gesamtvermögens" }
     override val assessmentSummaryStrengthFidelity: String = "das liquide und finanzielle Kapital erreicht den Altersrichtwert"
-    override val assessmentSummaryStrengthCfs: String = "das Reinvermögen einschließlich Immobilien deckt mehrere Jahresausgaben ab"
+    override val assessmentSummaryStrengthCfs: String = "das Reinvermögen einschließlich Immobilien reicht für mehrere Jahre an Ausgaben"
 
     override val assessmentSummaryRiskNegativeNetWorth: String = "die Verbindlichkeiten übersteigen das Vermögen und das Reinvermögen ist negativ"
     override val assessmentSummaryRiskBudgetDeficit: String = "die Ausgaben übersteigen das angegebene Einkommen"
@@ -756,5 +748,5 @@ val StringsDe: AppStrings = object : AppStrings {
     override val assessmentSummaryRiskSafetyMonths: String = "die Rücklage für Monatsausgaben ist unzureichend"
     override val assessmentSummaryRiskDebtRatio: String = "die Schuldenlast ist im Verhältnis zum Vermögen hoch"
     override val assessmentSummaryRiskFidelity: String = "das liquide und finanzielle Kapital liegt unter dem Altersrichtwert"
-    override val assessmentSummaryRiskCfs: String = "das angesammelte Kapital ist im Verhältnis zu den Ausgaben unzureichend"
+    override val assessmentSummaryRiskCfs: String = "das Reinvermögen einschließlich Immobilien ist im Verhältnis zu den Jahresausgaben gering"
 }

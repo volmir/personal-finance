@@ -258,7 +258,21 @@ class AuditorAnalysisTest {
             assertEquals(expectedUnavailable, opinion.unavailable.map { it.component.id }.toSet())
             assertTrue(opinion.unavailable.all { it.status == null && it.text.endsWith(strings.auditUnavailableExpenses) })
             assertEquals(strings.auditUnavailableExpenses, opinion.unavailable.single { it.id == "safety_months" }.text)
-            assertEquals(strings.auditUnavailableExpenses, opinion.unavailable.single { it.id == "cfs" }.text)
+            val cfs = opinion.unavailable.single { it.id == "cfs" }
+            assertEquals(strings.auditUnavailableExpenses, cfs.text)
+            assertEquals(null, cfs.displayValue)
+            val auditExport = opinion.toFormattedShareText(input, metrics, lang)
+            assertTrue(auditExport.contains("${cfs.title}\n${strings.auditUnavailableExpenses}\n"))
+            val fullExport = AuditorAnalysisGenerator.generateExportSummary(input, metrics, lang)
+            val unavailableLine = String.format(
+                Locale.ROOT, strings.exportCfsLine, strings.metricUnavailableValue, strings.auditUnavailableExpenses
+            )
+            assertTrue(fullExport.lines().contains(unavailableLine))
+            val scoreReport = AuditorAnalysisGenerator.generateScoreReport(input, metrics, lang)
+            assertTrue(scoreReport.lines().contains("• ${cfs.title} — ${strings.scoreUnavailable} · ${strings.metricUnavailableValue}"))
+            for (export in listOf(auditExport, fullExport, scoreReport)) {
+                assertFalse(export.contains(strings.auditCfsCoverage))
+            }
             val reserve = Formatters.formatMoney(metrics.emergencyFund, input.currencySymbol, lang)
             assertTrue(opinion.unavailable.single { it.id == "emergency_fund" }.text.startsWith(reserve))
             assertTrue(strings.auditAssessmentCoverage(metrics.scores.coveragePercent).contains(metrics.scores.coveragePercent.toString()))
@@ -315,7 +329,7 @@ class AuditorAnalysisTest {
         assertTrue(export.contains("1. Исходные данные:"))
         assertTrue(export.contains("2. Рассчитанные показатели:"))
         assertTrue(export.contains("3. Набранные баллы:"))
-        assertTrue(export.contains("4. Финансовая свобода, FIRE:"))
+        assertTrue(export.contains("4. КФС и FIRE:"))
 
         // Аудиторское заключение и симуляцию в экспорт НЕ включаем
         assertFalse(export.contains("Аудиторское заключение"))
@@ -411,32 +425,35 @@ class AuditorAnalysisTest {
     }
 
     @Test
-    fun testCfsFireReadinessMessagesUseIndependenceThreshold() {
-        fun cfsOpinion(cfs: Double, lang: AppLanguage = AppLanguage.RU): String {
+    fun `CFS audit and export use the fifteen and thirty thresholds without changing scores`() {
+        val cases = listOf(14.0 to 8, 14.99 to 8, 15.0 to 9, 24.0 to 9, 29.99 to 9, 30.0 to 10)
+        for ((cfs, score) in cases) {
             val input = FinancialInputData(
                 monthlyIncome = 1_000.0,
                 monthlyExpenses = 1_000.0,
-                liquidAssets = cfs * 12_000.0,
+                liquidAssets = 0.0,
                 financialAssets = 0.0,
-                propertyAssets = 0.0,
-                liabilities = 0.0
+                propertyAssets = cfs * 12_000.0 + 1_000.0,
+                liabilities = 1_000.0
             )
-            val metrics = FinanceCalculator.calculate(input)
-            val opinion = AuditorAnalysisGenerator.generate(input, metrics, lang)
-            return (opinion.positive + opinion.neutral + opinion.negative)
-                .first { it.id == "cfs" }.text
+            val metrics = FinanceCalculator.calculate(input, today = LocalDate.of(2026, 11, 6))
+            assertEquals(cfs, metrics.financialFreedomRatio, 0.000001)
+            for (lang in AppLanguage.values()) {
+                val strings = getAppStrings(lang)
+                val description = "${FinancialMetricEvaluator.getCfsStageDescription(cfs, lang)}. ${strings.auditCfsCoverage}"
+                val ratio = Formatters.formatRatio(cfs, lang)
+                val opinion = AuditorAnalysisGenerator.generate(input, metrics, lang)
+                val item = opinion.positive.single { it.id == "cfs" }
+                val icon = if (score == 10) "🎉" else "✅"
+                assertEquals("$cfs $lang", score, item.component.score)
+                assertEquals("$cfs $lang", "$icon $description", item.text)
+                assertEquals(ratio, item.displayValue)
+                val auditExport = opinion.toFormattedShareText(input, metrics, lang)
+                assertTrue(auditExport.lines().contains("$ratio · $icon $description"))
+                val fullExport = AuditorAnalysisGenerator.generateExportSummary(input, metrics, lang)
+                assertTrue(fullExport.lines().contains(String.format(Locale.ROOT, strings.exportCfsLine, ratio, description)))
+            }
         }
-
-        assertEquals("✅ " + FinancialMetricEvaluator.getCfsStageDescription(14.0, AppLanguage.RU), cfsOpinion(14.0))
-        val propertyAndFireRu = " Чистый капитал включает недвижимость; готовность жить на доход от капитала показывает вкладка FIRE."
-        assertEquals("✅ Капитал составляет около 50% от ориентира КФС.$propertyAndFireRu", cfsOpinion(15.0))
-        assertEquals("✅ Капитал составляет около 80% от ориентира КФС.$propertyAndFireRu", cfsOpinion(24.0))
-        assertEquals("✅ Капитал составляет около 100% от ориентира КФС.$propertyAndFireRu", cfsOpinion(29.99))
-        assertEquals("🎉 Достигнут уровень КФС не менее 30. Чистый капитал включает недвижимость. Готовность жить на доход от капитала оценивает вкладка FIRE.", cfsOpinion(30.0))
-
-        val independentEn = cfsOpinion(30.0, AppLanguage.EN)
-        assertEquals("🎉 The CFS threshold of 30 has been reached. Net worth includes property. The FIRE tab assesses readiness to live on capital income.", independentEn)
-        assertFalse(independentEn.contains("4%"))
     }
 
     @Test
@@ -471,7 +488,8 @@ class AuditorAnalysisTest {
                 }
                 assertEquals("$cfs $lang", expectedStatus, item.status)
                 assertEquals(FinancialMetricEvaluator.getCfsStatus(cfs), item.status)
-                assertEquals("$cfs $lang", "$expectedIcon ${FinancialMetricEvaluator.getCfsStageDescription(cfs, lang)}", item.text)
+                val stage = FinancialMetricEvaluator.getCfsStageDescription(cfs, lang)
+                assertEquals("$cfs $lang", "$expectedIcon $stage. ${getAppStrings(lang).auditCfsCoverage}", item.text)
             }
         }
     }

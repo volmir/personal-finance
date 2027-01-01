@@ -13,7 +13,6 @@ import com.example.util.localization.AppStrings
 import com.example.util.localization.assessmentCoverageExplanation
 import com.example.util.localization.getAppStrings
 import java.util.Locale
-import kotlin.math.roundToInt
 
 typealias AuditIndicatorStatus = com.example.domain.model.AuditIndicatorStatus
 
@@ -410,30 +409,23 @@ object AuditorAnalysisGenerator {
 
         // 8. Коэффициент финансовой свободы (КФС)
         val cfs = metrics.financialFreedomRatio
-        val cfsStatus = FinancialMetricEvaluator.getCfsStatus(cfs)
-        val rawCfsText = when {
-            cfs >= FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE ->
-                strings.auditCfsFinanciallyIndependent(strings.formatThreshold(FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE))
-            cfs >= FinancialMetricEvaluator.CFS_THRESHOLD_STABILITY &&
-                    cfs < FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE ->
-                strings.auditCfsCloseToIndependence(
-                    (cfs / FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE * 100.0).roundToInt()
-                )
-            else ->
-                FinancialMetricEvaluator.getCfsStageDescription(cfs, lang)
+        val cfsAnalysis = if (metrics.scores.components[CFS].isAvailable) {
+            val cfsStatus = FinancialMetricEvaluator.getCfsStatus(cfs)
+            val cfsIcon = when (cfsStatus) {
+                AuditIndicatorStatus.POSITIVE -> if (cfs >= FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE) "🎉" else "✅"
+                AuditIndicatorStatus.NEUTRAL -> "ℹ️"
+                AuditIndicatorStatus.NEGATIVE -> if (cfs < 0.0) "🚨" else "⚠️"
+            }
+            indicator(
+                id = CFS,
+                title = strings.auditCfsTitle,
+                status = cfsStatus,
+                text = "$cfsIcon ${formatCfsDescription(cfs, lang, strings)}",
+                displayValue = Formatters.formatRatio(cfs, lang)
+            )
+        } else {
+            indicator(CFS, strings.auditCfsTitle, null, "")
         }
-        val cfsIcon = when (cfsStatus) {
-            AuditIndicatorStatus.POSITIVE -> if (cfs >= FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE) "🎉" else "✅"
-            AuditIndicatorStatus.NEUTRAL -> "ℹ️"
-            AuditIndicatorStatus.NEGATIVE -> if (cfs < 0.0) "🚨" else "⚠️"
-        }
-        val cfsAnalysis = indicator(
-            id = CFS,
-            title = strings.auditCfsTitle,
-            status = cfsStatus,
-            text = "$cfsIcon $rawCfsText",
-            displayValue = Formatters.formatRatio(cfs, lang)
-        )
 
         // 9. Реальная доходность капитала
         val realReturnAnalysis = when (FinancialMetricEvaluator.getRealReturnStatus(metrics.realReturnPercent)) {
@@ -578,6 +570,9 @@ object AuditorAnalysisGenerator {
         return if (debtRatio == Double.POSITIVE_INFINITY) "$ratio (${strings.exportDebtWithoutAssets})" else ratio
     }
 
+    private fun formatCfsDescription(cfs: Double, lang: AppLanguage, strings: AppStrings): String =
+        "${FinancialMetricEvaluator.getCfsStageDescription(cfs, lang)}. ${strings.auditCfsCoverage}"
+
     private fun formatFireTimeLine(metrics: CalculatedMetrics, lang: AppLanguage, strings: AppStrings): String {
         val status = metrics.fireStatus
         val years = Formatters.formatFireYearsToRetirement(metrics.yearsToRetirement, status, lang)
@@ -595,7 +590,7 @@ object AuditorAnalysisGenerator {
      * 1. Исходные данные
      * 2. Рассчитанные показатели
      * 3. Набранные баллы
-     * 4. Финансовая свобода, FIRE
+     * 4. КФС и FIRE
      */
     fun generateExportSummary(
         inputData: FinancialInputData,
@@ -640,7 +635,7 @@ object AuditorAnalysisGenerator {
             val cfsAvailable = metrics.scores.components[CFS].isAvailable
             val cfs = if (cfsAvailable) Formatters.formatRatio(metrics.financialFreedomRatio, lang) else strings.metricUnavailableValue
             val cfsDesc = if (cfsAvailable) {
-                FinancialMetricEvaluator.getCfsStageDescription(metrics.financialFreedomRatio, lang)
+                formatCfsDescription(metrics.financialFreedomRatio, lang, strings)
             } else if (noExpenses) strings.auditUnavailableExpenses else strings.auditUnavailableData
             appendLine(String.format(Locale.ROOT, strings.exportCfsLine, cfs, cfsDesc))
             appendLine(String.format(Locale.ROOT, strings.exportFireTargetCapitalLine, Formatters.formatFireTargetCapital(metrics.retirementTargetCapital, currency, metrics.fireStatus, lang)))

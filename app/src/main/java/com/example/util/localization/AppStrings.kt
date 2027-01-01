@@ -536,15 +536,7 @@ interface AppStrings {
     val auditFidelityNegativeLagging: String
 
     val auditCfsTitle: String
-    val auditCfsIndependence: (cfs: String, independence: String) -> String
-    val auditCfsStability: (cfs: String, stability: String, independence: String) -> String
-    val auditCfsGrowth: (cfs: String, stability: String) -> String
-    val auditCfsInitial: String
-    val auditCfsNegative: String
-    val auditCfsBuffer: (cfs: String, buffer: String) -> String
-    val auditCfsPathToIndependence: String
-    val auditCfsCloseToIndependence: (percent: Int) -> String
-    val auditCfsFinanciallyIndependent: (threshold: String) -> String
+    val auditCfsCoverage: String
 
     val auditRealReturnTitle: String
     val auditRealReturnPositive: String

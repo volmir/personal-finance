@@ -206,33 +206,55 @@ class LocalizationReleaseTextTest {
     }
 
     @Test
-    fun cfsAuditMentionsPropertyAndFireForBothUpperStages() {
-        val propertyWords = mapOf(
-            AppLanguage.RU to "недвижимость", AppLanguage.EN to "property", AppLanguage.DE to "Immobilien",
-            AppLanguage.FR to "immobilier", AppLanguage.IT to "immobili", AppLanguage.ES to "inmuebles"
+    fun cfsAuditAndExportExplainCoverageAndFireAtBothUpperThresholds() {
+        val expectedRanges = mapOf(
+            AppLanguage.RU to ("КФС >= 15 и < 30" to "КФС >= 30 — Порог КФС достигнут"),
+            AppLanguage.EN to ("CFS >= 15 and < 30" to "CFS >= 30 — The CFS threshold has been reached"),
+            AppLanguage.DE to ("CFS >= 15 und < 30" to "CFS >= 30 — Der CFS-Schwellenwert ist erreicht"),
+            AppLanguage.FR to ("CFS >= 15 et < 30" to "CFS >= 30 — Le seuil du CFS est atteint"),
+            AppLanguage.IT to ("CFS >= 15 e < 30" to "CFS >= 30 — La soglia del CFS è raggiunta"),
+            AppLanguage.ES to ("CFS >= 15 y < 30" to "CFS >= 30 — Se ha alcanzado el umbral del CFS")
         )
-        val thresholdPhrases = mapOf(
-            AppLanguage.RU to "Достигнут уровень КФС не менее 30.",
-            AppLanguage.EN to "The CFS threshold of 30 has been reached.",
-            AppLanguage.DE to "Der CFS-Schwellenwert von 30 ist erreicht.",
-            AppLanguage.FR to "Le seuil de 30 du CFS est atteint.",
-            AppLanguage.IT to "È stata raggiunta la soglia CFS di 30.",
-            AppLanguage.ES to "Se ha alcanzado el umbral de CFS de 30."
+        val coveragePhrases = mapOf(
+            AppLanguage.RU to "сколько годовых расходов покрывает чистый капитал с учётом недвижимости",
+            AppLanguage.EN to "how many years of expenses net worth, including property, can cover",
+            AppLanguage.DE to "für wie viele Jahre das Reinvermögen einschließlich Immobilien die Ausgaben deckt",
+            AppLanguage.FR to "combien d’années de dépenses le patrimoine net, immobilier compris, peut couvrir",
+            AppLanguage.IT to "per quanti anni il patrimonio netto, immobili compresi, può coprire le spese",
+            AppLanguage.ES to "cuántos años de gastos puede cubrir el patrimonio neto, incluidos los inmuebles"
         )
-        for (cfs in listOf(FinancialMetricEvaluator.CFS_THRESHOLD_STABILITY, FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE)) {
+        val firePhrases = mapOf(
+            AppLanguage.RU to "Готовность жить на доход от капитала оценивает вкладка FIRE.",
+            AppLanguage.EN to "The FIRE tab assesses readiness to live on capital income.",
+            AppLanguage.DE to "Der FIRE-Tab bewertet, ob Sie von Kapitalerträgen leben können.",
+            AppLanguage.FR to "L’onglet FIRE évalue la possibilité de vivre des revenus du capital.",
+            AppLanguage.IT to "La scheda FIRE valuta la possibilità di vivere dei redditi del capitale.",
+            AppLanguage.ES to "La pestaña FIRE evalúa si puedes vivir de los ingresos del capital."
+        )
+        for (cfs in listOf(15.0, 30.0)) {
             val input = FinancialInputData.illustrativeData().copy(
                 monthlyExpenses = 1_000.0, liquidAssets = 0.0, financialAssets = 0.0,
                 propertyAssets = cfs * 12_000.0, liabilities = 0.0
             )
             val metrics = FinanceCalculator.calculate(input, today = today)
             assertEquals(cfs, metrics.financialFreedomRatio, 0.0)
-            for ((lang, property) in propertyWords) {
-                val text = AuditorAnalysisGenerator.generate(input, metrics, lang).positive.single { it.id == "cfs" }.text
-                assertTrue("$lang: $text", text.contains(property, ignoreCase = true))
-                assertTrue("$lang: $text", text.contains("FIRE"))
-                if (cfs == FinancialMetricEvaluator.CFS_THRESHOLD_INDEPENDENCE) {
-                    assertTrue("$lang: $text", text.startsWith("🎉 ${thresholdPhrases.getValue(lang)}"))
+            for ((lang, ranges) in expectedRanges) {
+                val opinion = AuditorAnalysisGenerator.generate(input, metrics, lang)
+                val cfsText = opinion.positive.single { it.id == "cfs" }.text
+                val prefix = when (lang) {
+                    AppLanguage.RU -> "• КФС:"
+                    AppLanguage.FR -> "• CFS :"
+                    else -> "• CFS:"
                 }
+                val export = AuditorAnalysisGenerator.generateExportSummary(input, metrics, lang)
+                val exportLine = export.lineSequence().single { it.startsWith(prefix) }
+                val description = cfsText.substringAfter(" ")
+                val expectedStart = if (cfs == 15.0) "✅ ${ranges.first}" else "🎉 ${ranges.second}"
+                assertTrue("$lang: $cfsText", cfsText.startsWith(expectedStart))
+                assertTrue("$lang: $cfsText", description.contains(coveragePhrases.getValue(lang)))
+                assertTrue("$lang: $cfsText", description.endsWith(firePhrases.getValue(lang)))
+                assertFalse("$lang: $cfsText", cfsText.contains("4%"))
+                assertEquals("$lang full export", "$prefix ${Formatters.formatRatio(cfs, lang)} ($description)", exportLine)
             }
         }
     }

@@ -487,7 +487,7 @@ class FinancialAssessmentSummaryGeneratorTest {
         assertEquals(FinancialAssessmentGroup.CAPITAL, generated.strengths.single().id.group)
         assertEquals(FinancialAssessmentGroup.CAPITAL, generated.risks.single().id.group)
         assertEquals(
-            "чистый капитал, включая имущество, покрывает несколько лет расходов",
+            "чистый капитал с учётом недвижимости покрывает несколько годовых расходов",
             generated.strengths.single().text
         )
         assertEquals(
@@ -828,27 +828,27 @@ class FinancialAssessmentSummaryGeneratorTest {
         val expectedOne = mapOf(
             AppLanguage.RU to
                 "Отличная финансовая устойчивость по оценённым показателям. " +
-                "Сильная сторона: чистый капитал, включая имущество, покрывает несколько лет расходов. " +
+                "Сильная сторона: чистый капитал с учётом недвижимости покрывает несколько годовых расходов. " +
                 "Риск: долговая нагрузка высокая относительно активов.",
             AppLanguage.EN to
                 "Excellent financial stability across the assessed indicators. " +
-                "Strength: net capital, including property, covers several years of expenses. " +
+                "Strength: net worth, including property, covers several years of expenses. " +
                 "Risk: debt load is high relative to assets.",
             AppLanguage.DE to
                 "Ausgezeichnete finanzielle Stabilität bei den bewerteten Kennzahlen. " +
-                "Stärke: das Reinvermögen einschließlich Immobilien deckt mehrere Jahresausgaben ab. " +
+                "Stärke: das Reinvermögen einschließlich Immobilien reicht für mehrere Jahre an Ausgaben. " +
                 "Risiko: die Schuldenlast ist im Verhältnis zum Vermögen hoch.",
             AppLanguage.FR to
                 "Excellente stabilité financière selon les indicateurs évalués. " +
-                "Point fort : le patrimoine net, immobilier inclus, couvre plusieurs années de dépenses. " +
+                "Point fort : le patrimoine net, immobilier compris, permet de couvrir plusieurs années de dépenses. " +
                 "Risque : la charge de la dette est élevée par rapport au patrimoine.",
             AppLanguage.IT to
                 "Ottima stabilità finanziaria secondo gli indicatori valutati. " +
-                "Punto di forza: il patrimonio netto, immobili inclusi, copre diversi anni di spese. " +
+                "Punto di forza: il patrimonio netto, immobili compresi, permette di coprire le spese per diversi anni. " +
                 "Rischio: il carico del debito è elevato rispetto al patrimonio.",
             AppLanguage.ES to
                 "Excelente estabilidad financiera según los indicadores evaluados. " +
-                "Fortaleza: el patrimonio neto, incluida la vivienda, cubre varios años de gastos. " +
+                "Fortaleza: el patrimonio neto, incluidos los inmuebles, permite cubrir los gastos de varios años. " +
                 "Riesgo: la carga de la deuda es alta respecto al patrimonio."
         )
         val expectedTwo = mapOf(

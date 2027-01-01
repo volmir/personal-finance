@@ -197,7 +197,8 @@ class FinancialConsistencyIntegrationTest {
                 line(strings.exportRealReturnLine, percent(metrics.realReturnPercent))
                 line(strings.exportEffectiveTaxLine, percent(metrics.effectiveCapitalGainsTaxRate))
                 if (metrics.annualExpenses > 0) {
-                    line(strings.exportCfsLine, ratio(metrics.financialFreedomRatio), FinancialMetricEvaluator.getCfsStageDescription(metrics.financialFreedomRatio, lang))
+                    val stage = FinancialMetricEvaluator.getCfsStageDescription(metrics.financialFreedomRatio, lang)
+                    line(strings.exportCfsLine, ratio(metrics.financialFreedomRatio), "$stage. ${strings.auditCfsCoverage}")
                 } else {
                     line(strings.exportCfsLine, unavailable, strings.auditUnavailableExpenses)
                 }
