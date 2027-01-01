@@ -1,6 +1,11 @@
 # Рабочая очередь
 
-Порядок выполнения: DOC-01 → IP-01A → IP-01B → IP-02A → IP-02B → LIFE-01A → LIFE-01B → LIFE-01C.
+Очередь состоит из четырёх последовательных блоков.
+
+1. Демонстрационный профиль — DOC-01.
+2. КФС — IP-01A → IP-01B.
+3. Ориентир Fidelity — IP-02A → IP-02B.
+4. Календарь жизни — LIFE-01A → LIFE-01B → LIFE-01C.
 
 Объём работ и проверки указаны в каждой задаче. Соблюдай корневой AGENTS.md. Версию приложения и опубликованный релиз сохрани. Записи завершённых задач находятся в PROGRESS.md.
 
@@ -16,7 +21,7 @@ retries: 1
 
 
 ## IP-01A: Переписать описание и диапазоны КФС на экране «Показатели»
-tier: light
+tier: standard
 gate: bash orchestrator/run.sh --check unit && bash orchestrator/run.sh --check android && git diff --check
 retries: 1
 ```prompt
@@ -27,7 +32,7 @@ retries: 1
 
 
 ## IP-01B: Согласовать описания КФС в анализе, экспорте и магазине
-tier: light
+tier: standard
 gate: bash orchestrator/run.sh --check unit && bash orchestrator/run.sh --check android && git diff --check
 retries: 1
 ```prompt
@@ -38,7 +43,7 @@ retries: 1
 
 
 ## IP-02A: Уточнить источник и описание ориентира Fidelity
-tier: light
+tier: standard
 gate: git diff --check
 retries: 1
 ```prompt
@@ -60,7 +65,7 @@ retries: 1
 
 
 ## LIFE-01A: Рассчитать прожитую долю и три периода календаря жизни
-tier: light
+tier: standard
 gate: bash orchestrator/run.sh --check unit && bash orchestrator/run.sh --check android && git diff --check
 retries: 1
 ```prompt
@@ -75,7 +80,7 @@ retries: 1
 
 
 ## LIFE-01B: Сверстать экран календаря жизни по утверждённому макету
-tier: light
+tier: standard
 gate: bash orchestrator/run.sh --check unit && bash orchestrator/run.sh --check android && git diff --check
 retries: 1
 ```prompt
