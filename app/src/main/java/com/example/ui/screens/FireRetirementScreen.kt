@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -14,6 +15,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,6 +59,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.CalculatedMetrics
@@ -94,6 +97,7 @@ fun FireRetirementScreen(
     onUpdateSimulation: (extraSavings: Double, realReturnDelta: Double, expReduction: Double) -> Unit,
     onToggleScenario: (scenarioId: String) -> Unit,
     onResetSimulation: () -> Unit,
+    onOpenAbout: () -> Unit = {},
     modifier: Modifier = Modifier,
     selectedSubtab: FireSubtab? = null,
     onSelectSubtab: ((FireSubtab) -> Unit)? = null
@@ -244,7 +248,7 @@ fun FireRetirementScreen(
         }
 
         if (!isSimulationSubtab) fireItem {
-            FireAssumptionsAndDisclaimer(inputData, lang, strings)
+            FireAssumptionsAndDisclaimer(inputData, lang, strings, onOpenAbout)
         }
     }
 }
@@ -1135,7 +1139,8 @@ private fun FireReturnSlider(
 private fun FireAssumptionsAndDisclaimer(
     inputData: FinancialInputData,
     lang: AppLanguage,
-    strings: AppStrings
+    strings: AppStrings,
+    onOpenAbout: () -> Unit
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         CollapsibleInfoCard(
@@ -1156,6 +1161,27 @@ private fun FireAssumptionsAndDisclaimer(
             iconTint = MaterialTheme.colorScheme.primary,
             testTag = "fire_disclaimer_card"
         )
+
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = 8.dp),
+            horizontalArrangement = Arrangement.End
+        ) {
+            Box(
+                modifier = Modifier
+                    .testTag("fire_about_link")
+                    .heightIn(min = 48.dp)
+                    .clickable(role = Role.Button, onClick = onOpenAbout)
+                    .padding(horizontal = 4.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = strings.aboutTitle,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textDecoration = TextDecoration.Underline
+                )
+            }
+        }
     }
     Spacer(modifier = Modifier.height(16.dp))
 }

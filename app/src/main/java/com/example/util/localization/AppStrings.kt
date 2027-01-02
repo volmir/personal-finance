@@ -288,6 +288,27 @@ interface AppStrings {
     fun lifeCalendarWeeks(weeks: Long): String = formatCount(weeks, lifeCalendarWeekForms)
     fun lifeCalendarAge(age: Int): String = formatCount(age, yearPluralForms)
 
+    // About screen
+    val aboutTitle: String
+    val aboutBack: String
+    fun aboutVersion(version: String): String
+    val aboutIntro: String
+    val aboutMethodologyTitle: String
+    val aboutMethodologyBody: String
+    val aboutDataTitle: String
+    val aboutDataBody: String
+    val aboutCodeLicenseTitle: String
+    val aboutRepositoryLink: String
+    val aboutLicenseLink: String
+    val aboutOpenLink: String
+    val aboutIdeasTitle: String
+    val aboutSourceCfsText: String
+    val aboutSourceCfsLink: String
+    val aboutSourceFidelityText: String
+    val aboutSourceFidelityLink: String
+    val aboutSourceBookText: String
+    val aboutSourceBookLink: String
+
     // FIRE Screen
     val fireHeroTitle: String
     val fireHeroSubtitle: String

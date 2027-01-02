@@ -60,6 +60,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -72,12 +73,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import com.example.domain.LifeCalendarCalculator
+import com.example.ui.screens.AboutScreen
 import com.example.ui.screens.AuditScoreScreen
 import com.example.ui.screens.FireRetirementScreen
 import com.example.ui.screens.FireSubtab
 import com.example.ui.screens.InputDataScreen
 import com.example.ui.screens.LifeCalendarScreen
 import com.example.ui.screens.MetricsScreen
+import com.example.ui.screens.openExternalLink
 import com.example.ui.theme.AlertRed
 import com.example.ui.theme.ScoreColorEvaluator
 import com.example.ui.theme.SuccessGreen
@@ -87,7 +90,7 @@ import com.example.util.localization.LocalAppLanguage
 import com.example.util.localization.LocalAppStrings
 import com.example.util.localization.getAppStrings
 
-private enum class HiddenRoute { LIFE_CALENDAR }
+private enum class HiddenRoute { LIFE_CALENDAR, ABOUT }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -132,6 +135,7 @@ fun FinanceApp(viewModel: MainViewModel) {
 
     val strings = getAppStrings(appLanguage)
     val tabs = AppTab.values()
+    val context = LocalContext.current
 
     CompositionLocalProvider(
         LocalAppLanguage provides appLanguage,
@@ -162,6 +166,19 @@ fun FinanceApp(viewModel: MainViewModel) {
                     } else {
                         null
                     },
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.systemBars)
+                )
+            }
+        } else if (hiddenRoute == HiddenRoute.ABOUT) {
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                AboutScreen(
+                    onBack = { hiddenRoute = null },
+                    onOpenUrl = { url -> openExternalLink(context, url) },
                     modifier = Modifier
                         .fillMaxSize()
                         .windowInsetsPadding(WindowInsets.systemBars)
@@ -334,7 +351,8 @@ fun FinanceApp(viewModel: MainViewModel) {
                                 onToggleScenario = { scenarioId ->
                                     viewModel.toggleScenario(scenarioId)
                                 },
-                                onResetSimulation = { viewModel.resetSimulation() }
+                                onResetSimulation = { viewModel.resetSimulation() },
+                                onOpenAbout = { hiddenRoute = HiddenRoute.ABOUT }
                             )
                         }
                     }
