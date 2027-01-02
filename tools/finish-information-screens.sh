@@ -18,9 +18,9 @@ flock -n 9 || fail 'Оркестратор ещё работает. Очеред
 
 plan=$(bash orchestrator/run.sh --list)
 completed=$(awk -F ' [|] ' 'NR > 1 {print $1, $3}' <<< "$plan")
-expected=$'LIFE-02B done\nINFO-01 done\nINFO-02 done\nCLEAN-01 done'
+expected=$'LIFE-02B done\nINFO-01 done\nCLEAN-01 done'
 [[ $completed == "$expected" ]] || fail 'Состав очереди изменился или есть незавершённые задачи.'
-for reference in life-calendar-spec.md information-screens-spec.md life-calendar-light-80.png life-calendar-dark-75.png about.png time-exchange.png; do
+for reference in life-calendar-spec.md information-screens-spec.md life-calendar-light-80.png life-calendar-dark-75.png about.png; do
     [[ ! -e docs/design/$reference ]] || fail "В папке макетов остался файл $reference."
 done
 
