@@ -267,25 +267,26 @@ interface AppStrings {
     // Life calendar
     val lifeCalendarTitle: String
     val lifeCalendarBack: String
-    fun lifeCalendarLivedShare(percent: String): String
-    fun lifeCalendarScale(age: Int): String
-    val lifeCalendarYears: String
+    fun lifeCalendarHorizon(age: Int, weeks: Int): String =
+        "${lifeCalendarAge(age)} = ${lifeCalendarWeeks(weeks.toLong())}"
+    val lifeCalendarExplanation: String
     val lifeCalendarToday: String
     fun lifeCalendarFireAt(age: Int): String
     val lifeCalendarLived: String
     val lifeCalendarLivedDetail: String
-    val lifeCalendarFullyLivedDetail: String
     val lifeCalendarUntilFire: String
     val lifeCalendarUntilFireDetail: String
     val lifeCalendarInFire: String
     val lifeCalendarInFireDetail: String
-    val lifeCalendarFuture: String
     val lifeCalendarFutureDetail: String
+    val lifeCalendarFireReached: String
+    val lifeCalendarFireBeyond: String
+    val lifeCalendarUntilEndDetail: String
+    val lifeCalendarHorizonTooShort: String
     val lifeCalendarInvalidDate: String
     val lifeCalendarWeekForms: PluralForms
     fun lifeCalendarWeeks(weeks: Long): String = formatCount(weeks, lifeCalendarWeekForms)
-    fun lifeCalendarPercent(percent: Int): String =
-        NumberFormat.getPercentInstance(language.locale).format(percent / 100.0).replace('\u00A0', '\u202F')
+    fun lifeCalendarAge(age: Int): String = formatCount(age, yearPluralForms)
 
     // FIRE Screen
     val fireHeroTitle: String

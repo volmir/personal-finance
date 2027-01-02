@@ -2,6 +2,7 @@ package com.example
 
 import com.example.data.model.FireStatus
 import com.example.domain.LifeCalendarCalculator
+import com.example.domain.LifeCalendarFire
 import com.example.domain.LifeCalendarPeriod
 import com.example.domain.LifeCalendarResult
 import java.time.LocalDate
@@ -30,20 +31,23 @@ class LifeCalendarCalculatorTest {
         assertEquals(LocalDate.of(2025, 2, 28), result.scaleEnd)
         assertEquals(364L, result.lived.days)
         assertEquals(1L, result.neutralFuture?.days)
-        assertEquals(364.0 / 365, result.livedFraction, 0.0)
+        assertEquals(25, result.todayCell)
+        assertEquals(50, result.livedWeeks)
+
+        val beforeLeapAnniversary = calculate(
+            birthDate = "2024-02-29", date = LocalDate.of(2028, 2, 28)
+        )
+        assertEquals(103, beforeLeapAnniversary.todayCell)
+        assertEquals(104, calculate(birthDate = "2024-02-29", date = LocalDate.of(2028, 2, 29)).todayCell)
     }
 
     @Test
-    fun `the whole scale is lived at and after the horizon`() {
+    fun `the horizon must exceed the completed years`() {
         for (date in listOf(today, today.plusDays(1))) {
-            val result = calculate(birthDate = "1947-01-01", date = date)
-
-            assertEquals(today, result.scaleEnd)
-            assertEquals(today, result.lived.endExclusive)
-            assertEquals(1.0, result.livedFraction, 0.0)
-            assertEquals(100, result.livedPercent)
-            assertNull(result.fireDate)
-            assertNull(result.neutralFuture)
+            assertEquals(
+                LifeCalendarResult.HorizonTooShort,
+                LifeCalendarCalculator.calculate("1947-01-01", 80, date, FireStatus.REACHED_NOW, 0.0)
+            )
         }
     }
 
@@ -53,7 +57,10 @@ class LifeCalendarCalculatorTest {
 
         assertEquals(today, result.fireDate)
         assertEquals(LifeCalendarPeriod(today, today), result.untilFire)
-        assertEquals(0L, result.untilFire?.roundedWeeks)
+        assertEquals(LifeCalendarFire.REACHED, result.fire)
+        assertEquals(result.todayCell, result.fireBoundaryCell)
+        assertEquals(0, result.untilFireWeeks)
+        assertEquals(4_160 - result.livedWeeks, result.inFireWeeks)
         assertEquals(LifeCalendarPeriod(today, result.scaleEnd), result.inFire)
         assertNull(result.neutralFuture)
     }
@@ -63,10 +70,20 @@ class LifeCalendarCalculatorTest {
         val atEnd = calculate(birthDate = "1952-01-01", status = FireStatus.REACHABLE, years = 5.0)
         assertEquals(atEnd.scaleEnd, atEnd.fireDate)
         assertEquals(0L, atEnd.inFire?.days)
+        assertEquals(0, atEnd.inFireWeeks)
+        assertEquals(80 * 26, atEnd.fireBoundaryCell)
+        assertEquals(LifeCalendarFire.PROJECTED, atEnd.fire)
 
         val outside = calculate(birthDate = "1951-12-31", status = FireStatus.REACHABLE, years = 5.0)
         assertNull(outside.fireDate)
-        assertEquals(LifeCalendarPeriod(today, outside.scaleEnd), outside.neutralFuture)
+        assertEquals(LifeCalendarFire.BEYOND_HORIZON, outside.fire)
+        assertEquals(LifeCalendarPeriod(today, outside.scaleEnd), outside.untilFire)
+        assertEquals(4_160 - outside.livedWeeks, outside.untilFireWeeks)
+        assertNull(outside.inFireWeeks)
+        assertNull(outside.neutralFuture)
+
+        val distant = calculate(status = FireStatus.REACHABLE, years = Double.MAX_VALUE)
+        assertEquals(LifeCalendarFire.BEYOND_HORIZON, distant.fire)
     }
 
     @Test
@@ -79,11 +96,14 @@ class LifeCalendarCalculatorTest {
             FireStatus.REACHABLE to null,
             FireStatus.REACHABLE to Double.NaN,
             FireStatus.REACHABLE to Double.POSITIVE_INFINITY,
-            FireStatus.REACHABLE to -0.01,
-            FireStatus.REACHABLE to Double.MAX_VALUE
+            FireStatus.REACHABLE to -0.01
         )
         for ((status, years) in forecasts) {
             val result = calculate(status = status, years = years)
+            assertEquals(LifeCalendarFire.UNAVAILABLE, result.fire)
+            assertNull(result.fireBoundaryCell)
+            assertNull(result.untilFireWeeks)
+            assertNull(result.inFireWeeks)
             assertNull(result.fireDate)
             assertNull(result.untilFire)
             assertNull(result.inFire)
@@ -102,33 +122,52 @@ class LifeCalendarCalculatorTest {
     }
 
     @Test
-    fun `legend rounds each period at the boundary between three and four extra days`() {
-        val threeDays = calculate(date = today, status = FireStatus.REACHABLE, years = 0.027)
-        val fourDays = calculate(date = today, status = FireStatus.REACHABLE, years = 0.03)
+    fun `today floors to its cell while projected FIRE uses the nearest boundary`() {
+        val birth = "1977-01-01"
+        assertEquals(50 * 26, calculate(birthDate = birth, date = today.plusDays(14)).todayCell)
+        assertEquals(50 * 26 + 1, calculate(birthDate = birth, date = today.plusDays(15)).todayCell)
 
-        assertEquals(10L, threeDays.untilFire?.days)
-        assertEquals(1L, threeDays.untilFire?.roundedWeeks)
-        assertEquals(11L, fourDays.untilFire?.days)
-        assertEquals(2L, fourDays.untilFire?.roundedWeeks)
+        val sevenDays = calculate(birthDate = birth, status = FireStatus.REACHABLE, years = 0.02)
+        val eightDays = calculate(birthDate = birth, status = FireStatus.REACHABLE, years = 0.023)
+        assertEquals(7L, sevenDays.untilFire?.days)
+        assertEquals(sevenDays.todayCell, sevenDays.fireBoundaryCell)
+        assertEquals(0, sevenDays.untilFireWeeks)
+        assertEquals(8L, eightDays.untilFire?.days)
+        assertEquals(eightDays.todayCell + 1, eightDays.fireBoundaryCell)
+        assertEquals(2, eightDays.untilFireWeeks)
     }
 
     @Test
-    fun `approved mockup matches percentage weeks and consecutive calendar dates`() {
+    fun `mockup weeks partition the scale and calendar dates remain consecutive`() {
         val result = calculate(status = FireStatus.REACHABLE, years = 5.40)
         val birth = LocalDate.of(1977, 5, 26)
         val fireDate = LocalDate.of(2032, 5, 26)
         val end = LocalDate.of(2057, 5, 26)
 
         assertEquals(end, result.scaleEnd)
-        assertEquals(62, result.livedPercent)
-        assertEquals(18_117.0 / 29_220, result.livedFraction, 0.0)
         assertEquals(LifeCalendarPeriod(birth, today), result.lived)
         assertEquals(LifeCalendarPeriod(today, fireDate), result.untilFire)
         assertEquals(LifeCalendarPeriod(fireDate, end), result.inFire)
-        assertEquals(2_588L, result.lived.roundedWeeks)
-        assertEquals(282L, result.untilFire?.roundedWeeks)
-        assertEquals(1_304L, result.inFire?.roundedWeeks)
+        assertEquals(50, result.todayAge)
+        assertEquals(55, result.fireAge)
+        assertEquals(2_578, result.livedWeeks)
+        assertEquals(282, result.untilFireWeeks)
+        assertEquals(1_300, result.inFireWeeks)
+        assertEquals(4_160, result.livedWeeks + result.untilFireWeeks!! + result.inFireWeeks!!)
         assertNull(result.neutralFuture)
+    }
+
+    @Test
+    fun `planning horizons have 52 weeks per row and preserve all three periods`() {
+        for (horizon in listOf(30, 60, 80, 90)) {
+            val result = calculate(
+                birthDate = "2007-01-01", lifeExpectancy = horizon, status = FireStatus.REACHABLE, years = 5.0
+            )
+            assertEquals(horizon, result.horizonYears)
+            assertEquals(20 * 52, result.livedWeeks)
+            assertEquals(5 * 52, result.untilFireWeeks)
+            assertEquals((horizon - 25) * 52, result.inFireWeeks)
+        }
     }
 
     private fun calculate(

@@ -8,9 +8,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -18,10 +21,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -32,328 +36,362 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.domain.LifeCalendarPeriod
+import com.example.domain.LIFE_CALENDAR_COLUMNS
+import com.example.domain.LIFE_CALENDAR_WEEKS_PER_YEAR
+import com.example.domain.LifeCalendarFire
 import com.example.domain.LifeCalendarResult
+import com.example.util.localization.AppStrings
 import com.example.util.localization.LocalAppStrings
-import java.time.LocalDate
-import java.time.temporal.ChronoUnit.DAYS
 import kotlin.math.abs
-import kotlin.math.floor
 import kotlin.math.roundToInt
 
-private const val CALENDAR_COLUMNS = 24
-private val PanelShape = RoundedCornerShape(14.dp)
+private val PanelShape = RoundedCornerShape(16.dp)
+private val CellStep = 5.dp
+private val CellSize = 4.dp
+private val GridWidth = CellStep * LIFE_CALENDAR_COLUMNS
+private val MarkerStyle = TextStyle(
+    fontSize = 11.sp, // typography-size-exception: marker size is fixed by the life calendar specification
+    lineHeight = 13.sp,
+    fontWeight = FontWeight.Bold
+)
+
+private class CalendarColors(dark: Boolean) {
+    val background = if (dark) Color(0xFF12171B) else Color(0xFFF1F4F3)
+    val panel = if (dark) Color(0xFF1C2329) else Color.White
+    val text = if (dark) Color(0xFFE8EEF2) else Color(0xFF1B2430)
+    val secondary = if (dark) Color(0xFF9AA8B4) else Color(0xFF55606A)
+    val lived = if (dark) Color(0xFF5E7183) else Color(0xFF8596A8)
+    val waiting = if (dark) Color(0xFFE08A2E) else Color(0xFFC2620A)
+    val fire = if (dark) Color(0xFF5FD4B4) else Color(0xFF0B6B57)
+    val neutral = if (dark) Color(0xFF9AA8B4) else Color(0xFF6F7775)
+    val today = if (dark) Color.White else text
+    val onToday = if (dark) background else Color.White
+}
 
 @Composable
 fun LifeCalendarScreen(
     result: LifeCalendarResult,
     onBack: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    simulationBadge: String? = null
 ) {
     val strings = LocalAppStrings.current
-    val scheme = MaterialTheme.colorScheme
-    Column(modifier.fillMaxSize().background(scheme.background).testTag("life_calendar")) {
+    val colors = CalendarColors(MaterialTheme.colorScheme.background.luminance() < 0.5f)
+    Column(
+        modifier.fillMaxSize().background(colors.background)
+            .testTag("life_calendar").verticalScroll(rememberScrollState())
+    ) {
         Row(
-            Modifier.fillMaxWidth().background(scheme.surface),
+            Modifier.fillMaxWidth().background(colors.panel).heightIn(min = 56.dp)
+                .padding(start = 5.dp, end = 12.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             IconButton(onClick = onBack) {
-                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.lifeCalendarBack)
+                Icon(Icons.AutoMirrored.Filled.ArrowBack, strings.lifeCalendarBack, tint = colors.text)
             }
             Text(
                 strings.lifeCalendarTitle,
-                modifier = Modifier.padding(start = 6.dp, end = 12.dp).semantics { heading() },
+                modifier = Modifier.padding(start = 15.dp).semantics { heading() },
                 style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold,
-                color = scheme.onSurface
+                color = colors.text
             )
         }
 
         when (result) {
-            LifeCalendarResult.InvalidInput -> Column(
-                Modifier.fillMaxWidth().padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text(strings.lifeCalendarInvalidDate, color = scheme.error, textAlign = TextAlign.Center)
-                TextButton(onClick = onBack) { Text(strings.tabInputShort) }
-            }
-            is LifeCalendarResult.Available -> LifeCalendarContent(result, Modifier.weight(1f))
+            LifeCalendarResult.InvalidInput, LifeCalendarResult.HorizonTooShort -> Text(
+                if (result == LifeCalendarResult.InvalidInput) strings.lifeCalendarInvalidDate
+                else strings.lifeCalendarHorizonTooShort,
+                modifier = Modifier.fillMaxWidth().padding(16.dp),
+                color = if (result == LifeCalendarResult.InvalidInput) MaterialTheme.colorScheme.error else colors.text,
+                textAlign = TextAlign.Center
+            )
+            is LifeCalendarResult.Available -> LifeCalendarContent(result, colors, simulationBadge)
         }
     }
 }
 
 private data class CalendarBand(
-    val period: LifeCalendarPeriod,
-    val color: Color,
     val title: String,
-    val detail: String
-)
+    val detail: String,
+    val color: Color,
+    val weeks: Int?,
+    val roundWeeks: Boolean = false
+) {
+    fun weekLabel(strings: AppStrings): String {
+        if (weeks == null) return strings.metricUnavailableValue
+        return if (roundWeeks) {
+            val rounded = (weeks + 5) / 10 * 10
+            "≈ ${strings.lifeCalendarWeeks(rounded.toLong())}"
+        } else {
+            strings.lifeCalendarWeeks(weeks.toLong())
+        }
+    }
 
-private data class CalendarMarker(val position: Double, val label: String, val color: Color)
+    fun ageLabel(strings: AppStrings): String? {
+        if (weeks == null) return null
+        val age = (weeks.toDouble() / LIFE_CALENDAR_WEEKS_PER_YEAR).roundToInt()
+        val label = strings.lifeCalendarAge(age)
+        return if (age * LIFE_CALENDAR_WEEKS_PER_YEAR == weeks) label else "≈ $label"
+    }
+}
+
+private data class CalendarMarker(val row: Int, val label: String, val color: Color)
 
 @Composable
-private fun LifeCalendarContent(result: LifeCalendarResult.Available, modifier: Modifier) {
+private fun LifeCalendarContent(
+    result: LifeCalendarResult.Available,
+    colors: CalendarColors,
+    simulationBadge: String?
+) {
     val strings = LocalAppStrings.current
-    val scheme = MaterialTheme.colorScheme
-    val dark = scheme.background.luminance() < 0.5f
-    val panelColor = if (dark) scheme.surfaceVariant else scheme.surface
-    val livedColor = if (dark) Color(0xFF91BCE2) else Color(0xFF426989)
-    val waitingColor = if (dark) Color(0xFFE9B65E) else Color(0xFFAD721D)
-    val fireColor = if (dark) Color(0xFF52D6A9) else Color(0xFF007A56)
-    val futureColor = if (dark) Color(0xFFA8B2AF) else Color(0xFF78837F)
-    val birth = result.lived.start
-    val years = result.scaleEnd.year - birth.year
-    val livedDetail = if (result.lived.endExclusive == result.scaleEnd) {
-        strings.lifeCalendarFullyLivedDetail
-    } else {
-        strings.lifeCalendarLivedDetail
+    val horizon = strings.lifeCalendarHorizon(
+        result.horizonYears, result.horizonYears * LIFE_CALENDAR_WEEKS_PER_YEAR
+    )
+    val fireLabel = when (result.fire) {
+        LifeCalendarFire.PROJECTED -> strings.lifeCalendarFireAt(requireNotNull(result.fireAge))
+        LifeCalendarFire.REACHED -> strings.lifeCalendarFireReached
+        LifeCalendarFire.BEYOND_HORIZON -> strings.lifeCalendarFireBeyond
+        LifeCalendarFire.UNAVAILABLE -> null
     }
-    val bands = listOfNotNull(
-        CalendarBand(result.lived, livedColor, strings.lifeCalendarLived, livedDetail),
-        result.untilFire?.let {
-            CalendarBand(it, waitingColor, strings.lifeCalendarUntilFire, strings.lifeCalendarUntilFireDetail)
-        },
-        result.inFire?.let {
-            CalendarBand(it, fireColor, strings.lifeCalendarInFire, strings.lifeCalendarInFireDetail)
-        },
-        result.neutralFuture?.let {
-            CalendarBand(it, futureColor, strings.lifeCalendarFuture, strings.lifeCalendarFutureDetail)
-        }
-    )
     val markers = listOfNotNull(
-        CalendarMarker(calendarPosition(birth, result.lived.endExclusive), strings.lifeCalendarToday, livedColor),
-        result.fireDate?.let {
-            val position = calendarPosition(birth, it)
-            CalendarMarker(position, strings.lifeCalendarFireAt(floor(position).toInt()), fireColor)
+        CalendarMarker(
+            result.todayCell / LIFE_CALENDAR_COLUMNS,
+            "${strings.lifeCalendarToday}\n≈ ${strings.lifeCalendarAge(result.todayAge)}",
+            colors.today
+        ),
+        fireLabel?.let {
+            CalendarMarker(requireNotNull(result.fireBoundaryCell) / LIFE_CALENDAR_COLUMNS, it, colors.fire)
         }
     )
+    val bands = listOf(
+        CalendarBand(
+            strings.lifeCalendarLived, strings.lifeCalendarLivedDetail, colors.lived, result.livedWeeks,
+            roundWeeks = true
+        ),
+        CalendarBand(
+            strings.lifeCalendarUntilFire,
+            when (result.fire) {
+                LifeCalendarFire.BEYOND_HORIZON -> strings.lifeCalendarUntilEndDetail
+                LifeCalendarFire.REACHED -> strings.lifeCalendarFireReached
+                else -> strings.lifeCalendarUntilFireDetail
+            },
+            if (result.fire == LifeCalendarFire.UNAVAILABLE) colors.neutral else colors.waiting,
+            result.untilFireWeeks?.takeUnless { result.fire == LifeCalendarFire.REACHED },
+            roundWeeks = true
+        ),
+        CalendarBand(strings.lifeCalendarInFire, strings.lifeCalendarInFireDetail, colors.fire, result.inFireWeeks)
+    )
+    val futureDetail = strings.lifeCalendarFutureDetail.takeIf { result.fire == LifeCalendarFire.UNAVAILABLE }
+    val gridDescription = buildList {
+        add(horizon)
+        add(strings.lifeCalendarExplanation)
+        add(markers.first().label.replace('\n', ' '))
+        if (fireLabel != null) add(fireLabel)
+        if (futureDetail != null) add(futureDetail)
+        for (band in bands) {
+            add(listOfNotNull(band.title, band.detail, band.weekLabel(strings), band.ageLabel(strings)).joinToString(", "))
+        }
+    }.joinToString(". ") { it.trimEnd('.') }
 
     Column(
-        modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        Surface(Modifier.fillMaxWidth(), shape = PanelShape, color = panelColor) {
-            Column(
-                Modifier.padding(vertical = 6.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                val percent = strings.lifeCalendarPercent(result.livedPercent)
-                val share = strings.lifeCalendarLivedShare(percent)
+        Surface(Modifier.fillMaxWidth(), shape = PanelShape, color = colors.panel) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (simulationBadge != null) {
+                    Surface(
+                        shape = RoundedCornerShape(8.dp),
+                        color = colors.background,
+                        modifier = Modifier.testTag("life_calendar_simulation_badge")
+                    ) {
+                        Text(
+                            text = requireNotNull(simulationBadge),
+                            Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                            color = colors.text,
+                            style = MaterialTheme.typography.labelSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
+                }
                 Text(
-                    buildAnnotatedString {
-                        append(share)
-                        val start = share.indexOf(percent)
-                        if (start >= 0) addStyle(SpanStyle(color = livedColor), start, start + percent.length)
-                    },
+                    horizon,
                     style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    textAlign = TextAlign.Center
+                    color = colors.text
                 )
                 Text(
-                    strings.lifeCalendarScale(years),
-                    style = MaterialTheme.typography.labelSmall.copy(
-                        letterSpacing = (-0.1).sp,
-                        fontWeight = FontWeight.Normal
-                    ),
-                    color = scheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center
-                )
-            }
-        }
-
-        Surface(Modifier.fillMaxWidth().weight(1f), shape = PanelShape, color = panelColor) {
-            Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp)) {
-                Text(
-                    strings.lifeCalendarYears,
+                    strings.lifeCalendarExplanation,
                     style = MaterialTheme.typography.bodySmall,
-                    color = scheme.onSurfaceVariant
+                    color = colors.secondary
                 )
-                LifeCalendarGrid(birth, years, bands, markers, Modifier.fillMaxSize())
             }
         }
 
-        Surface(Modifier.fillMaxWidth().testTag("life_calendar_legend"), shape = PanelShape, color = panelColor) {
-            Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                for (band in bands) LifeCalendarLegendEntry(band)
+        Surface(Modifier.fillMaxWidth(), shape = PanelShape, color = colors.panel) {
+            LifeCalendarGrid(result, colors, markers, gridDescription)
+        }
+
+        Surface(Modifier.fillMaxWidth().testTag("life_calendar_legend"), shape = PanelShape, color = colors.panel) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                for (band in bands) LifeCalendarLegendEntry(band, colors)
+                if (futureDetail != null) {
+                    Text(futureDetail, style = MaterialTheme.typography.bodySmall, color = colors.secondary)
+                }
             }
         }
     }
 }
 
 @Composable
-private fun LifeCalendarLegendEntry(band: CalendarBand) {
-    val weeks = LocalAppStrings.current.lifeCalendarWeeks(band.period.roundedWeeks)
-    Row(
-        Modifier.fillMaxWidth().clearAndSetSemantics {
-            contentDescription = "${band.title}, $weeks. ${band.detail}"
-        },
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Box(Modifier.padding(top = 4.dp).size(9.dp).background(band.color, RoundedCornerShape(2.dp)))
+private fun LifeCalendarLegendEntry(band: CalendarBand, colors: CalendarColors) {
+    val strings = LocalAppStrings.current
+    val titleStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+    val detailStyle = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.padding(top = 5.dp, end = 4.dp).size(14.dp).background(band.color, RoundedCornerShape(3.dp)))
         Column(Modifier.weight(1f)) {
-            Row(
-                Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                val style = MaterialTheme.typography.labelLarge
-                Text(band.title, Modifier.weight(1f), style = style, fontWeight = FontWeight.Bold)
-                Text(weeks, style = style, fontWeight = FontWeight.Bold)
-            }
-            Text(band.detail, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(band.title, style = titleStyle, color = colors.text)
+            Text(band.detail, style = detailStyle, color = colors.secondary)
+        }
+        Column(horizontalAlignment = Alignment.End) {
+            Text(band.weekLabel(strings), style = titleStyle, color = colors.text)
+            band.ageLabel(strings)?.let { Text(it, style = detailStyle, color = colors.secondary) }
         }
     }
-}
-
-/** A date's coordinate in rows, measured from the birthday at the start of its year. */
-private fun calendarPosition(birth: LocalDate, date: LocalDate): Double {
-    var year = date.year - birth.year
-    if (date < birth.plusYears(year.toLong())) year--
-    val start = birth.plusYears(year.toLong())
-    val elapsed = DAYS.between(start, date)
-    if (elapsed == 0L) return year.toDouble()
-    return year + elapsed.toDouble() / DAYS.between(start, birth.plusYears(year.toLong() + 1))
 }
 
 @Composable
 private fun LifeCalendarGrid(
-    birth: LocalDate,
-    years: Int,
-    bands: List<CalendarBand>,
+    result: LifeCalendarResult.Available,
+    colors: CalendarColors,
     markers: List<CalendarMarker>,
-    modifier: Modifier
+    description: String
 ) {
-    val ticks = (1..years).filter { it == 1 || it % 10 == 0 || it == years }
-    val axisColor = MaterialTheme.colorScheme.onSurfaceVariant
+    val ticks = 0..result.horizonYears step 10
     Layout(
-        modifier = modifier,
+        modifier = Modifier.fillMaxWidth(),
         content = {
-            LifeCalendarCells(birth, years, bands)
+            LifeCalendarCells(result, colors, description)
             for (year in ticks) {
                 Text(
                     year.toString(),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = axisColor,
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
+                    color = colors.secondary,
                     modifier = Modifier.clearAndSetSemantics {}
                 )
             }
-            for (marker in markers) {
-                Text(
-                    marker.label,
-                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp),
-                    color = marker.color,
-                    fontWeight = FontWeight.Bold
-                )
-                Canvas(Modifier) {
+            markers.forEachIndexed { index, marker ->
+                val labelModifier = Modifier
+                    .testTag(if (index == 0) "life_calendar_today_marker" else "life_calendar_fire_marker")
+                    .clearAndSetSemantics {}
+                if (index == 0) {
+                    Text(
+                        marker.label,
+                        labelModifier.background(colors.today, RoundedCornerShape(9.dp))
+                            .padding(horizontal = 8.dp, vertical = 1.dp),
+                        style = MarkerStyle,
+                        color = colors.onToday
+                    )
+                } else {
+                    Text(marker.label, labelModifier, style = MarkerStyle, color = marker.color)
+                }
+                Box(Modifier.clipToBounds().drawBehind {
                     val inset = 0.5.dp.toPx()
                     drawLine(
-                        marker.color,
-                        Offset(0f, inset),
-                        Offset(size.width, size.height - inset),
+                        marker.color, Offset(0f, inset), Offset(size.width, size.height - inset),
                         strokeWidth = 1.dp.toPx()
                     )
-                }
+                })
             }
         }
     ) { measurables, constraints ->
         val width = constraints.maxWidth
-        val height = constraints.maxHeight
-        val axis = measurables.drop(1).take(ticks.size).map { it.measure(Constraints()) }
-        val gap = 4.dp.roundToPx()
-        val leaderWidth = 8.dp.roundToPx()
-        val markerChildren = measurables.drop(1 + ticks.size)
+        val grid = measurables.first().measure(
+            Constraints.fixed(GridWidth.roundToPx(), (CellStep * result.horizonYears).roundToPx())
+        )
+        val left = (width - grid.width) / 2
+        val gridRight = left + grid.width
+        val leaderWidth = 10.dp.roundToPx()
+        val fireGap = 2.dp.roundToPx()
+        val axis = measurables.drop(1).take(ticks.count()).map { it.measure(Constraints()) }
+        val markerChildren = measurables.drop(1 + axis.size)
         val labels = markers.indices.map { index ->
-            markerChildren[2 * index].measure(
-                Constraints(
-                    maxWidth = width / 3,
-                    maxHeight = (height - gap).coerceAtLeast(0) / markers.size
-                )
+            val gap = if (index == 0) 0 else fireGap
+            val maxWidth = (width - gridRight - leaderWidth - gap - 4.dp.roundToPx()).coerceAtLeast(0)
+            markerChildren[2 * index].measure(Constraints(maxWidth = maxWidth))
+        }
+        val anchors = markers.map {
+            ((CellStep * it.row) + CellSize / 2).roundToPx().coerceAtMost(grid.height)
+        }
+        val centers = anchors.toMutableList()
+        if (labels.size == 2) {
+            val separation = maxOf(20.dp.roundToPx(), (labels[0].height + labels[1].height + 1) / 2 + fireGap)
+            centers[1] = maxOf(centers[1], centers[0] + separation)
+        }
+        val top = maxOf(
+            17.dp.roundToPx(),
+            axis.maxOf { it.height } / 2,
+            labels.indices.maxOf { labels[it].height / 2 - centers[it] }
+        )
+        val bottom = maxOf(
+            grid.height + 11.dp.roundToPx(),
+            grid.height + (axis.maxOf { it.height } + 1) / 2,
+            labels.indices.maxOf { centers[it] + (labels[it].height + 1) / 2 } + fireGap
+        )
+        val leaders = markers.indices.map { index ->
+            markerChildren[2 * index + 1].measure(
+                Constraints.fixed(leaderWidth, abs(centers[index] - anchors[index]) + 1.dp.roundToPx())
             )
         }
-        val axisSpace = (axis.maxOf { it.width } + gap).coerceAtMost(width)
-        val markerSpace = (labels.maxOf { it.width } + leaderWidth + 2 * gap).coerceAtMost(width - axisSpace)
-        val maxGridWidth = minOf(width / 2, width - axisSpace - markerSpace)
-        val step = minOf(maxGridWidth / CALENDAR_COLUMNS.toFloat(), height / years.toFloat())
-        val grid = measurables.first().measure(
-            Constraints.fixed((step * CALENDAR_COLUMNS).roundToInt(), (step * years).roundToInt())
-        )
-        val left = ((width - grid.width) / 2).coerceIn(axisSpace, width - grid.width - markerSpace)
-        val top = (height - grid.height) / 2
-        val markerAnchors = markers.map {
-            (top + (it.position / years * grid.height).roundToInt()).coerceIn(0, (height - 1).coerceAtLeast(0))
-        }
-        val markerTops = labels.mapIndexed { index, label ->
-            (markerAnchors[index] - label.height / 2).coerceIn(0, height - label.height)
-        }.toMutableList()
-        if (labels.size == 2) {
-            markerTops[1] = maxOf(markerTops[1], markerTops[0] + labels[0].height + gap)
-                .coerceAtMost(height - labels[1].height)
-            markerTops[0] = minOf(markerTops[0], markerTops[1] - labels[0].height - gap).coerceAtLeast(0)
-        }
-        val markerCenters = labels.mapIndexed { index, label -> markerTops[index] + label.height / 2 }
-        val leaders = markers.indices.map { index ->
-            val distance = abs(markerCenters[index] - markerAnchors[index])
-            markerChildren[2 * index + 1].measure(Constraints.fixed(leaderWidth, distance + 1.dp.roundToPx()))
-        }
 
-        layout(width, height) {
+        layout(width, top + bottom) {
             grid.place(left, top)
-            var previousTickBottom = -gap
             axis.forEachIndexed { index, label ->
-                val y = (top + ((ticks[index] - 0.5) / years * grid.height).roundToInt() - label.height / 2)
-                    .coerceIn(0, (height - label.height).coerceAtLeast(0))
-                if (y >= previousTickBottom + gap) {
-                    label.place(left - gap - label.width, y)
-                    previousTickBottom = y + label.height
-                }
+                val y = (CellStep * (10 * index)).roundToPx()
+                label.place(left - 8.dp.roundToPx() - label.width, top + y - label.height / 2)
             }
-            val leaderLeft = left + grid.width + gap
             labels.forEachIndexed { index, label ->
-                val anchor = markerAnchors[index]
-                val center = markerCenters[index]
-                leaders[index].placeWithLayer(leaderLeft, minOf(anchor, center)) {
+                val anchor = anchors[index]
+                val center = centers[index]
+                leaders[index].placeWithLayer(gridRight, top + minOf(anchor, center)) {
                     scaleY = if (anchor > center) -1f else 1f
                 }
-                label.place(leaderLeft + leaderWidth + gap, markerTops[index])
+                val gap = if (index == 0) 0 else fireGap
+                label.place(gridRight + leaderWidth + gap, top + center - label.height / 2)
             }
         }
     }
 }
 
 @Composable
-private fun LifeCalendarCells(birth: LocalDate, years: Int, bands: List<CalendarBand>) {
-    val ranges = bands.map { band ->
-        val start = calendarPosition(birth, band.period.start) * CALENDAR_COLUMNS
-        val end = calendarPosition(birth, band.period.endExclusive) * CALENDAR_COLUMNS
-        Triple(start, end, band.color)
-    }
-    Canvas(Modifier.testTag("life_calendar_cells")) {
-        val cellWidth = size.width / CALENDAR_COLUMNS
-        val cellHeight = size.height / years
-        val gap = minOf(0.65.dp.toPx(), cellWidth / 4, cellHeight / 4)
-        val fillWidth = cellWidth - gap
-        val fillHeight = cellHeight - gap
-
-        for (row in 0 until years) {
-            for (column in 0 until CALENDAR_COLUMNS) {
-                val index = row * CALENDAR_COLUMNS + column
-                for ((start, end, color) in ranges) {
-                    val from = (start - index).coerceIn(0.0, 1.0).toFloat()
-                    val to = (end - index).coerceIn(0.0, 1.0).toFloat()
-                    if (to > from) {
-                        drawRect(
-                            color,
-                            Offset(column * cellWidth + from * fillWidth, row * cellHeight),
-                            Size((to - from) * fillWidth, fillHeight)
-                        )
-                    }
+private fun LifeCalendarCells(
+    result: LifeCalendarResult.Available,
+    colors: CalendarColors,
+    description: String
+) {
+    val fireBoundary = result.fireBoundaryCell
+    Canvas(Modifier.testTag("life_calendar_cells").semantics { contentDescription = description }) {
+        val step = CellStep.toPx()
+        val side = CellSize.toPx()
+        for (row in 0 until result.horizonYears) {
+            for (column in 0 until LIFE_CALENDAR_COLUMNS) {
+                val index = row * LIFE_CALENDAR_COLUMNS + column
+                val color = when {
+                    index == result.todayCell -> colors.today
+                    index < result.todayCell -> colors.lived
+                    fireBoundary == null -> colors.neutral
+                    index < fireBoundary -> colors.waiting
+                    else -> colors.fire
                 }
+                drawRect(color, Offset(column * step, row * step), Size(side, side))
             }
         }
     }

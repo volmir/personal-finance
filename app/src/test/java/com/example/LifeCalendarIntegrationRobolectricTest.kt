@@ -4,9 +4,11 @@ import android.app.Application
 import android.content.Context
 import androidx.activity.ComponentActivity
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -16,13 +18,22 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.unit.dp
 import androidx.test.core.app.ApplicationProvider
+import com.example.data.model.CalculatedMetrics
+import com.example.domain.LifeCalendarCalculator
+import com.example.domain.LifeCalendarResult
 import com.example.ui.FinanceApp
 import com.example.ui.MainViewModel
 import com.example.util.localization.StringsRu
 import java.time.LocalDate
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -35,8 +46,10 @@ class LifeCalendarIntegrationRobolectricTest {
     @get:Rule
     val composeRule = createAndroidComposeRule<ComponentActivity>()
 
+    private val strings = StringsRu
+
     @Test
-    fun `input flame opens life calendar and returns with updated data and saved input`() {
+    fun `only the FIRE flame opens the calendar and both back actions restore FIRE`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
         app.getSharedPreferences("user_finance_data", Context.MODE_PRIVATE).edit().clear().commit()
         var today = LocalDate.of(2026, 8, 25)
@@ -48,67 +61,92 @@ class LifeCalendarIntegrationRobolectricTest {
         val savedInput = viewModel.inputData.value
         composeRule.setContent { FinanceApp(viewModel) }
 
-        composeRule.onNodeWithTag("nav_item_input").assertIsSelected()
-        composeRule.onNode(hasScrollToIndexAction())
-            .performScrollToNode(hasTestTag("input_life_expectancy"))
-        composeRule.onNodeWithTag("input_life_expectancy").assertIsDisplayed()
-        composeRule.onNodeWithTag("topbar_flame_icon").assert(hasClickAction())
+        for (tab in listOf("input", "metrics", "scores")) {
+            composeRule.onNodeWithTag("nav_item_$tab").performClick()
+            flame().assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
+            composeRule.onNodeWithTag("life_calendar").assertDoesNotExist()
+        }
+        composeRule.onNodeWithTag("nav_item_fire").performClick()
+        composeRule.onNodeWithTag("fire_subtab_base").assertIsSelected()
+        val scrollDistance = with(composeRule.density) { 64.dp.toPx() }
+        fireList().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, scrollDistance) }
+        val basePosition = scrollPosition()
+        assertTrue(basePosition > 0f)
+        val baseMarker = projectedMarker(viewModel, viewModel.metrics.value)
 
-        val strings = StringsRu
-        composeRule.onNodeWithTag("topbar_flame_icon").performClick()
-        composeRule.onNodeWithTag("life_calendar").assertIsDisplayed()
+        flame().assert(hasClickAction()).performClick()
         composeRule.onNodeWithText(strings.lifeCalendarTitle).assertIsDisplayed()
-        composeRule.onNodeWithText(strings.lifeCalendarLivedShare(strings.lifeCalendarPercent(62)))
-            .assertIsDisplayed()
-        composeRule.onNodeWithText(strings.lifeCalendarScale(80)).assertIsDisplayed()
+        composeRule.onNodeWithText(strings.lifeCalendarHorizon(80, 4160)).assertIsDisplayed()
+        assertTrue(gridDescription().contains(baseMarker))
+        composeRule.onNodeWithTag("life_calendar_simulation_badge").assertDoesNotExist()
         composeRule.onNodeWithTag("bottom_nav_bar").assertDoesNotExist()
 
         composeRule.onNodeWithContentDescription(strings.lifeCalendarBack).performClick()
         composeRule.onNodeWithTag("life_calendar").assertDoesNotExist()
-        composeRule.onNodeWithTag("nav_item_input").assertIsSelected()
-        composeRule.onNodeWithTag("input_life_expectancy").assertIsDisplayed()
-        composeRule.runOnIdle {
-            assertEquals(savedInput, viewModel.inputData.value)
-        }
+        composeRule.onNodeWithTag("nav_item_fire").assertIsSelected()
+        composeRule.onNodeWithTag("fire_subtab_base").assertIsSelected()
+        assertEquals(basePosition, scrollPosition(), 0f)
 
-        composeRule.runOnIdle {
-            viewModel.updateInputData { it.copy(lifeExpectancy = 100) }
-        }
-        composeRule.onNodeWithTag("topbar_flame_icon").performClick()
-        composeRule.onNodeWithText(strings.lifeCalendarLivedShare(strings.lifeCalendarPercent(50)))
-            .assertIsDisplayed()
-        composeRule.onNodeWithText(strings.lifeCalendarScale(100)).assertIsDisplayed()
+        fireList().performScrollToIndex(0)
+        composeRule.onNodeWithTag("fire_subtab_simulation").performClick()
+        fireList().performScrollToNode(hasTestTag("switch_pos_relocation"))
+        composeRule.onNodeWithTag("switch_pos_relocation").performScrollTo().assertIsDisplayed().performClick().assertIsOn()
+        val simulationPosition = scrollPosition()
+        assertTrue(simulationPosition > 0f)
+        val simulatedMarker = projectedMarker(viewModel, viewModel.simulatedMetrics.value)
+        assertNotEquals(baseMarker, simulatedMarker)
 
-        composeRule.runOnIdle {
-            composeRule.activity.onBackPressedDispatcher.onBackPressed()
-        }
+        flame().performClick()
+        composeRule.onNodeWithTag("life_calendar_simulation_badge").assertIsDisplayed()
+        assertTrue(gridDescription().contains(simulatedMarker))
+
+        composeRule.runOnIdle { viewModel.resetSimulation() }
+        composeRule.onNodeWithTag("life_calendar_simulation_badge").assertDoesNotExist()
+        assertTrue(gridDescription().contains(baseMarker))
+
+        composeRule.runOnIdle { viewModel.toggleScenario("pos_relocation") }
+        val activeSimulation = viewModel.fireSimulation.value
+        assertTrue(activeSimulation.isSimulating)
+        assertTrue(gridDescription().contains(simulatedMarker))
+        composeRule.runOnIdle { composeRule.activity.onBackPressedDispatcher.onBackPressed() }
         composeRule.onNodeWithTag("life_calendar").assertDoesNotExist()
-        composeRule.onNodeWithTag("nav_item_input").assertIsSelected()
+        composeRule.onNodeWithTag("nav_item_fire").assertIsSelected()
+        assertEquals(simulationPosition, scrollPosition(), 0f)
+        assertEquals(activeSimulation, viewModel.fireSimulation.value)
+        assertEquals(savedInput, viewModel.inputData.value)
+
+        fireList().performScrollToIndex(0)
+        composeRule.onNodeWithTag("fire_subtab_simulation").assertIsSelected()
+        composeRule.onNodeWithTag("fire_subtab_base").performClick()
+        flame().performClick()
+        assertTrue(gridDescription().contains(baseMarker))
+        composeRule.onNodeWithTag("life_calendar_simulation_badge").assertDoesNotExist()
 
         composeRule.runOnIdle {
             today = LocalDate.of(2036, 8, 25)
-            viewModel.updateInputData { it.copy(birthDate = "1980-01-01") }
+            viewModel.updateInputData { it.copy(birthDate = "1980-01-01", lifeExpectancy = 100) }
             viewModel.refresh()
         }
-        composeRule.onNodeWithTag("topbar_flame_icon").performClick()
-        composeRule.onNodeWithText(strings.lifeCalendarLivedShare(strings.lifeCalendarPercent(57)))
-            .assertIsDisplayed()
-        composeRule.onNodeWithText(strings.lifeCalendarScale(100)).assertIsDisplayed()
-
+        composeRule.onNodeWithText(strings.lifeCalendarHorizon(100, 5200)).assertIsDisplayed()
+        assertTrue(gridDescription().contains("${strings.lifeCalendarToday} ≈ ${strings.lifeCalendarAge(57)}"))
         composeRule.onNodeWithContentDescription(strings.lifeCalendarBack).performClick()
-        composeRule.onNodeWithTag("life_calendar").assertDoesNotExist()
-        composeRule.onNodeWithTag("nav_item_input").assertIsSelected()
-        composeRule.onNodeWithTag("input_life_expectancy").assertIsDisplayed()
-        composeRule.runOnIdle {
-            assertEquals("1980-01-01", viewModel.inputData.value.birthDate)
-            assertEquals(100, viewModel.inputData.value.lifeExpectancy)
-            assertEquals(12_345.0, viewModel.inputData.value.monthlyIncome, 0.0)
-            assertEquals(savedInput.copy(birthDate = "1980-01-01", lifeExpectancy = 100), viewModel.inputData.value)
-        }
+        composeRule.onNodeWithTag("nav_item_fire").assertIsSelected()
+        assertEquals(savedInput.copy(birthDate = "1980-01-01", lifeExpectancy = 100), viewModel.inputData.value)
+    }
 
-        composeRule.onNodeWithTag("nav_item_metrics").performClick()
-        composeRule.onNodeWithTag("topbar_flame_icon")
-            .assert(SemanticsMatcher.keyNotDefined(SemanticsActions.OnClick))
-        composeRule.onNodeWithTag("life_calendar").assertDoesNotExist()
+    private fun flame() = composeRule.onNodeWithTag("topbar_flame_icon")
+    private fun fireList() = composeRule.onNode(hasScrollToIndexAction())
+    private fun scrollPosition() = fireList().fetchSemanticsNode()
+        .config[SemanticsProperties.VerticalScrollAxisRange].value()
+
+    private fun gridDescription() = composeRule.onNodeWithTag("life_calendar_cells").fetchSemanticsNode()
+        .config[SemanticsProperties.ContentDescription].single()
+
+    private fun projectedMarker(viewModel: MainViewModel, metrics: CalculatedMetrics): String {
+        val input = viewModel.inputData.value
+        val calendar = LifeCalendarCalculator.calculate(
+            input.birthDate, input.lifeExpectancy, viewModel.currentDate(), metrics.fireStatus, metrics.yearsToRetirement
+        ) as LifeCalendarResult.Available
+        return strings.lifeCalendarFireAt(requireNotNull(calendar.fireAge))
     }
 }

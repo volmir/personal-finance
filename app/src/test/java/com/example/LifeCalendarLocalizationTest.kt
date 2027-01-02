@@ -27,26 +27,29 @@ class LifeCalendarLocalizationTest {
     @Test
     fun `composed headings and markers are localized in every language`() {
         val expected = mapOf(
-            AppLanguage.RU to listOf("Вы прожили 62 %", "80 лет", "Сегодня", "FIRE в 55 лет"),
-            AppLanguage.EN to listOf("You’ve lived 62%", "80 years", "Today", "FIRE at 55 years"),
-            AppLanguage.DE to listOf("Bereits gelebt: 62 %", "80 Jahre", "Heute", "FIRE mit 55 Jahren"),
-            AppLanguage.FR to listOf("Vous avez vécu 62 %", "80 ans", "Aujourd’hui", "FIRE à 55 ans"),
-            AppLanguage.IT to listOf("Hai vissuto il 62%", "80 anni", "Oggi", "FIRE a 55 anni"),
-            AppLanguage.ES to listOf("Has vivido el 62 %", "80 años", "Hoy", "FIRE a los 55 años")
+            AppLanguage.RU to listOf("80 лет = 4 160 недель", "Сегодня", "FIRE в 55 лет", "FIRE достигнут", "FIRE за горизонтом"),
+            AppLanguage.EN to listOf("80 years = 4,160 weeks", "Today", "FIRE at 55 years", "FIRE reached", "FIRE beyond the horizon"),
+            AppLanguage.DE to listOf("80 Jahre = 4.160 Wochen", "Heute", "FIRE mit 55 Jahren", "FIRE erreicht", "FIRE jenseits des Horizonts"),
+            AppLanguage.FR to listOf("80 ans = 4 160 semaines", "Aujourd’hui", "FIRE à 55 ans", "FIRE atteint", "FIRE au-delà de l’horizon"),
+            AppLanguage.IT to listOf("80 anni = 4.160 settimane", "Oggi", "FIRE a 55 anni", "FIRE raggiunto", "FIRE oltre l’orizzonte"),
+            AppLanguage.ES to listOf("80 años = 4.160 semanas", "Hoy", "FIRE a los 55 años", "FIRE alcanzado", "FIRE más allá del horizonte")
         )
         for (language in AppLanguage.entries) {
             val strings = getAppStrings(language)
-            val (share, age, today, fire) = expected.getValue(language)
-            assertEquals(language.code, share, normalizeSpaces(strings.lifeCalendarLivedShare(strings.lifeCalendarPercent(62))))
-            assertTrue(language.code, normalizeSpaces(strings.lifeCalendarScale(80)).endsWith(age))
-            assertEquals(language.code, today, strings.lifeCalendarToday)
-            assertEquals(language.code, fire, normalizeSpaces(strings.lifeCalendarFireAt(55)))
+            val actual = listOf(
+                strings.lifeCalendarHorizon(80, 4160),
+                strings.lifeCalendarToday,
+                strings.lifeCalendarFireAt(55),
+                strings.lifeCalendarFireReached,
+                strings.lifeCalendarFireBeyond
+            ).map(::normalizeSpaces)
+            assertEquals(language.code, expected.getValue(language), actual)
             assertTrue(language.code, strings.lifeCalendarInvalidDate.contains(strings.tabInputShort))
         }
         val ru = getAppStrings(AppLanguage.RU)
-        assertEquals("62\u202F%", ru.lifeCalendarPercent(62))
-        assertTrue(normalizeSpaces(ru.lifeCalendarScale(81)).endsWith("81 года"))
-        assertTrue(normalizeSpaces(ru.lifeCalendarScale(82)).endsWith("82 лет"))
+        assertEquals("81 год", normalizeSpaces(ru.lifeCalendarAge(81)))
+        assertEquals("82 года", normalizeSpaces(ru.lifeCalendarAge(82)))
+        assertEquals("85 лет", normalizeSpaces(ru.lifeCalendarAge(85)))
     }
 
     private fun normalizeSpaces(text: String): String = text.replace('\u00A0', ' ').replace('\u202F', ' ')

@@ -87,6 +87,8 @@ import com.example.util.localization.LocalAppLanguage
 import com.example.util.localization.LocalAppStrings
 import com.example.util.localization.getAppStrings
 
+private enum class HiddenRoute { LIFE_CALENDAR }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FinanceApp(viewModel: MainViewModel) {
@@ -111,10 +113,14 @@ fun FinanceApp(viewModel: MainViewModel) {
     val snackbarHostState = remember { SnackbarHostState() }
     val tabStateHolder = rememberSaveableStateHolder()
     var selectedFireSubtab by rememberSaveable { mutableStateOf(FireSubtab.BASE) }
-    var showLifeCalendar by rememberSaveable { mutableStateOf(false) }
+    var hiddenRoute by rememberSaveable { mutableStateOf<HiddenRoute?>(null) }
+    val tabHiddenRoute = when (currentTab) {
+        AppTab.FIRE -> HiddenRoute.LIFE_CALENDAR
+        else -> null
+    }
 
-    BackHandler(enabled = showLifeCalendar) {
-        showLifeCalendar = false
+    BackHandler(enabled = hiddenRoute != null) {
+        hiddenRoute = null
     }
 
     LaunchedEffect(feedbackMessage) {
@@ -131,21 +137,31 @@ fun FinanceApp(viewModel: MainViewModel) {
         LocalAppLanguage provides appLanguage,
         LocalAppStrings provides strings
     ) {
-        if (showLifeCalendar) {
+        if (hiddenRoute == HiddenRoute.LIFE_CALENDAR) {
             Surface(
                 modifier = Modifier.fillMaxSize(),
                 color = MaterialTheme.colorScheme.background
             ) {
+                val usesSimulation = selectedFireSubtab == FireSubtab.SIMULATION && simulationState.isSimulating
+                val calendarMetrics = if (usesSimulation) simulatedMetrics else metrics
                 val calendarResult = LifeCalendarCalculator.calculate(
                     birthDate = inputData.birthDate,
                     lifeExpectancy = inputData.lifeExpectancy,
                     today = viewModel.currentDate(),
-                    fireStatus = metrics.fireStatus,
-                    yearsToRetirement = metrics.yearsToRetirement
+                    fireStatus = calendarMetrics.fireStatus,
+                    yearsToRetirement = calendarMetrics.yearsToRetirement
                 )
                 LifeCalendarScreen(
                     result = calendarResult,
-                    onBack = { showLifeCalendar = false },
+                    onBack = { hiddenRoute = null },
+                    simulationBadge = if (usesSimulation) {
+                        val scenarioCount = simulationState.scenarios.activeCount
+                        Formatters.formatSimulationBadge(
+                            scenarioCount, simulationState.activeChangesCount > scenarioCount, appLanguage
+                        )
+                    } else {
+                        null
+                    },
                     modifier = Modifier
                         .fillMaxSize()
                         .windowInsetsPadding(WindowInsets.systemBars)
@@ -170,8 +186,10 @@ fun FinanceApp(viewModel: MainViewModel) {
                                         .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
                                         .testTag("topbar_flame_icon")
                                         .then(
-                                            if (currentTab == AppTab.INPUT) {
-                                                Modifier.clickable { showLifeCalendar = true }
+                                            if (tabHiddenRoute != null) {
+                                                Modifier
+                                                    .semantics { contentDescription = strings.lifeCalendarTitle }
+                                                    .clickable { hiddenRoute = tabHiddenRoute }
                                             } else {
                                                 Modifier
                                             }

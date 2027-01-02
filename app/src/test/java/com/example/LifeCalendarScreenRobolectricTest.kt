@@ -9,10 +9,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -20,8 +17,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performSemanticsAction
-import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.example.data.model.FireStatus
@@ -29,9 +25,12 @@ import com.example.domain.LifeCalendarCalculator
 import com.example.domain.LifeCalendarResult
 import com.example.ui.screens.LifeCalendarScreen
 import com.example.ui.theme.MyApplicationTheme
+import com.example.util.localization.AppStrings
 import com.example.util.localization.LocalAppStrings
+import com.example.util.localization.StringsDe
 import com.example.util.localization.StringsRu
 import java.time.LocalDate
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -52,133 +51,203 @@ class LifeCalendarScreenRobolectricTest {
     private val strings = StringsRu
 
     @Test
-    fun `standard calendar fits both horizons and keeps close markers readable`() {
-        val result = mutableStateOf(calculate(80))
-        show(result)
-        val screen = composeRule.onNodeWithTag("life_calendar").getUnclippedBoundsInRoot()
-        assertEquals(360.dp, screen.right - screen.left)
+    fun `standard light calendar draws one highlighted square with fixed geometry and localized legend`() {
+        val model = calculate(80) as LifeCalendarResult.Available
+        show(mutableStateOf(model))
+        assertGeometry(360, 80)
+        assertMarkersDoNotOverlap()
+        assertGridPixels(model, Palette(0xFF8596A8, 0xFFC2620A, 0xFF0B6B57, 0xFF1B2430, 0xFFFFFFFF))
 
-        for (age in listOf(80, 120)) {
-            composeRule.runOnIdle {
-                result.value = calculate(age, if (age == 80) FireStatus.REACHABLE else FireStatus.REACHED_NOW)
-            }
-            val model = result.value as LifeCalendarResult.Available
-            val percentage = composeRule.onNodeWithText(
-                if (age == 80) "Вы прожили 62\u202F%" else "Вы прожили 41\u202F%"
-            )
-            val summary = composeRule.onNodeWithText(strings.lifeCalendarScale(age))
-            val grid = composeRule.onNodeWithTag("life_calendar_cells")
-            val legend = composeRule.onNodeWithTag("life_calendar_legend")
-            val gridBounds = grid.getUnclippedBoundsInRoot()
-            val legendBounds = legend.getUnclippedBoundsInRoot()
-            val todayLabel = composeRule.onNodeWithText("Сегодня")
-            val fireLabel = composeRule.onNodeWithText(if (age == 80) "FIRE в 55\u00A0лет" else "FIRE в 49\u00A0лет")
-            percentage.assertIsDisplayed()
-            summary.assertIsDisplayed()
-            val subtitleLayout = mutableListOf<TextLayoutResult>()
-            summary.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(subtitleLayout) }
-            assertEquals("Scale subtitle at age $age", 1, subtitleLayout.single().lineCount)
-            todayLabel.assertIsDisplayed()
-            fireLabel.assertIsDisplayed()
-            assertTrue(todayLabel.getUnclippedBoundsInRoot().bottom <= fireLabel.getUnclippedBoundsInRoot().top)
-            assertTrue(summary.getUnclippedBoundsInRoot().bottom < gridBounds.top)
-            assertTrue(gridBounds.bottom < legendBounds.top)
-            assertTrue(legendBounds.bottom <= screen.bottom)
-            assertTrue(gridBounds.left > screen.left && gridBounds.right < screen.right)
-            assertTrue(gridBounds.bottom > gridBounds.top)
-            for ((title, period, detail) in listOf(
-                Triple(strings.lifeCalendarLived, model.lived, strings.lifeCalendarLivedDetail),
-                Triple(strings.lifeCalendarUntilFire, model.untilFire!!, strings.lifeCalendarUntilFireDetail),
-                Triple(strings.lifeCalendarInFire, model.inFire!!, strings.lifeCalendarInFireDetail)
-            )) {
-                val entry = composeRule.onNodeWithContentDescription(
-                    "$title, ${strings.lifeCalendarWeeks(period.roundedWeeks)}. $detail"
-                )
-                assertTrue(entry.getUnclippedBoundsInRoot().bottom <= legendBounds.bottom)
-                entry.assertIsDisplayed()
-            }
-            val boundsInRoot = grid.fetchSemanticsNode().boundsInRoot
-            assertGridPixels(age, boundsInRoot)
+        val grid = normalizeSpaces(description())
+        for (text in listOf(
+            "80 лет = 4\u00A0160 недель", strings.lifeCalendarExplanation, "Сегодня ≈ 50 лет",
+            strings.lifeCalendarFireAt(55), strings.lifeCalendarLivedDetail, "≈ 2\u00A0580 недель",
+            strings.lifeCalendarUntilFireDetail, "≈ 280 недель",
+            strings.lifeCalendarInFireDetail, "1\u00A0300 недель", "25 лет"
+        )) {
+            assertTrue(text, grid.contains(normalizeSpaces(text)))
         }
-        composeRule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange))
-            .assertCountEquals(0)
+        composeRule.onNodeWithText(strings.lifeCalendarHorizon(80, 4160)).assertIsDisplayed()
+        composeRule.onNodeWithText(strings.lifeCalendarInFireDetail).assertIsDisplayed()
     }
 
     @Test
-    fun `neutral future and invalid date have readable messages and a return action`() {
+    @Config(qualifiers = "ru-w390dp-h844dp-mdpi")
+    fun `light reference viewport fits 80 years without scrolling`() {
+        show(mutableStateOf(calculate(80)))
+        assertGeometry(390, 80)
+        assertFitsViewport()
+    }
+
+    @Test
+    @Config(qualifiers = "ru-w390dp-h844dp-night-mdpi")
+    fun `dark reference palette preserves the same geometry and one current square`() {
+        val model = LifeCalendarCalculator.calculate(
+            "1992-03-26", 75, LocalDate.of(2026, 8, 25), FireStatus.REACHABLE, 15.58
+        ) as LifeCalendarResult.Available
+        show(mutableStateOf(model), dark = true)
+        assertGeometry(390, 75)
+        assertFitsViewport()
+        assertGridPixels(model, Palette(0xFF5E7183, 0xFFE08A2E, 0xFF5FD4B4, 0xFFFFFFFF, 0xFF1C2329))
+        val grid = normalizeSpaces(description())
+        assertTrue(grid.contains("75 лет = 3 900 недель"))
+        assertTrue(grid.contains("Сегодня ≈ 34 года"))
+        assertTrue(grid.contains("≈ 1 790 недель"))
+        assertTrue(grid.contains("≈ 810 недель"))
+    }
+
+    @Test
+    @Config(qualifiers = "de-w411dp-h800dp-mdpi")
+    fun `long FIRE status wraps beside the grid without colliding with today`() {
+        show(mutableStateOf(calculate(50, years = 5.36)), labels = StringsDe)
+        assertGeometry(411, 50)
+        assertMarkersDoNotOverlap()
+        val fire = composeRule.onNodeWithTag("life_calendar_fire_marker").getUnclippedBoundsInRoot()
+        assertTrue(fire.bottom - fire.top > 13.dp)
+        assertTrue(description().contains(StringsDe.lifeCalendarFireBeyond))
+    }
+
+    @Test
+    fun `short and long horizons keep fixed cells and the calendar scrolls when necessary`() {
+        val result = mutableStateOf(calculate(30, birth = "2007-01-01"))
+        show(result, fontScale = 1.3f)
+        for (age in listOf(30, 60, 90)) {
+            composeRule.runOnIdle { result.value = calculate(age, birth = "2007-01-01") }
+            assertGeometry(360, age)
+        }
+        val screen = composeRule.onNodeWithTag("life_calendar").fetchSemanticsNode()
+        val scroll = screen.config[SemanticsProperties.VerticalScrollAxisRange]
+        assertTrue(scroll.maxValue() > 0f)
+        composeRule.onNodeWithTag("life_calendar_legend").performScrollTo().assertIsDisplayed()
+        assertTrue(scroll.value() > 0f)
+    }
+
+    @Test
+    fun `FIRE edge cases and invalid inputs have readable labels`() {
         val result = mutableStateOf(calculate(80, FireStatus.UNREACHABLE))
         var backCount = 0
-        show(result) { backCount++ }
-        val model = result.value as LifeCalendarResult.Available
-        val weeks = strings.lifeCalendarWeeks(model.neutralFuture!!.roundedWeeks)
-        composeRule.onNodeWithContentDescription("Будущее, $weeks. ${strings.lifeCalendarFutureDetail}")
-            .assertIsDisplayed()
-        composeRule.runOnIdle { result.value = calculate(40) }
-        val full = result.value as LifeCalendarResult.Available
-        val fullWeeks = strings.lifeCalendarWeeks(full.lived.roundedWeeks)
-        composeRule.onNodeWithContentDescription("Прожито, $fullWeeks. От рождения до конца шкалы.")
-            .assertIsDisplayed()
-        composeRule.onNodeWithContentDescription("Назад").performClick()
-        composeRule.runOnIdle { result.value = LifeCalendarResult.InvalidInput }
+        show(result, onBack = { backCount++ })
+        assertTrue(description().contains(strings.lifeCalendarFutureDetail.trimEnd('.')))
+        assertTrue(description().contains("${strings.lifeCalendarUntilFire}, ${strings.lifeCalendarUntilFireDetail}, —"))
+        assertTrue(description().contains("${strings.lifeCalendarInFire}, ${strings.lifeCalendarInFireDetail}, —"))
+        composeRule.onNodeWithText(strings.lifeCalendarFutureDetail).assertIsDisplayed()
+        composeRule.onNodeWithTag("life_calendar_fire_marker").assertDoesNotExist()
+
+        composeRule.runOnIdle { result.value = calculate(80, FireStatus.REACHED_NOW) }
+        assertTrue(description().contains(strings.lifeCalendarFireReached))
+        assertTrue(description().contains("${strings.lifeCalendarUntilFire}, ${strings.lifeCalendarFireReached}, —"))
+        assertMarkersDoNotOverlap()
+        assertGridPixels(
+            result.value as LifeCalendarResult.Available,
+            Palette(0xFF8596A8, 0xFFC2620A, 0xFF0B6B57, 0xFF1B2430, 0xFFFFFFFF)
+        )
+
+        composeRule.runOnIdle { result.value = calculate(50, years = 5.36) }
+        assertTrue(description().contains(strings.lifeCalendarFireBeyond))
+        assertTrue(description().contains("${strings.lifeCalendarUntilEndDetail}, ≈"))
+        assertTrue(description().contains("${strings.lifeCalendarInFire}, ${strings.lifeCalendarInFireDetail}, —"))
+
+        composeRule.runOnIdle { result.value = calculate(80, years = 31.0, birth = "1977-08-25") }
+        assertTrue(description().contains(strings.lifeCalendarFireAt(80)))
+        assertTrue(description().contains("${strings.lifeCalendarInFireDetail}, ${strings.lifeCalendarWeeks(0)}"))
+
+        composeRule.runOnIdle { result.value = calculate(49) }
+        composeRule.onNodeWithText(strings.lifeCalendarHorizonTooShort).assertIsDisplayed()
+        composeRule.onNodeWithTag("life_calendar_cells").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(strings.lifeCalendarBack).performClick()
+        composeRule.runOnIdle { result.value = calculate(80, birth = "2026-08-26") }
         composeRule.onNodeWithText(strings.lifeCalendarInvalidDate).assertIsDisplayed()
-        composeRule.onNodeWithText("Данные").performClick()
+        composeRule.onNodeWithTag("life_calendar_cells").assertDoesNotExist()
+        composeRule.onNodeWithContentDescription(strings.lifeCalendarBack).performClick()
         composeRule.runOnIdle { assertEquals(2, backCount) }
     }
 
-    private fun calculate(age: Int, status: FireStatus = FireStatus.REACHABLE) =
-        LifeCalendarCalculator.calculate("1977-01-01", age, today, status, 5.36)
+    private fun calculate(
+        age: Int,
+        status: FireStatus = FireStatus.REACHABLE,
+        years: Double = 5.36,
+        birth: String = "1977-01-01"
+    ) = LifeCalendarCalculator.calculate(birth, age, today, status, years)
 
-    private fun show(result: State<LifeCalendarResult>, onBack: () -> Unit = {}) {
+    private fun show(
+        result: State<LifeCalendarResult>,
+        dark: Boolean = false,
+        fontScale: Float = 1f,
+        labels: AppStrings = strings,
+        onBack: () -> Unit = {}
+    ) {
         composeRule.setContent {
             CompositionLocalProvider(
-                LocalAppStrings provides strings,
-                LocalDensity provides Density(LocalDensity.current.density, fontScale = 1f)
+                LocalAppStrings provides labels,
+                LocalDensity provides Density(LocalDensity.current.density, fontScale)
             ) {
-                MyApplicationTheme(darkTheme = false, dynamicColor = false) {
+                MyApplicationTheme(darkTheme = dark, dynamicColor = false) {
                     LifeCalendarScreen(result.value, onBack)
                 }
             }
         }
     }
 
-    private fun capture() = composeRule.runOnIdle {
-        val view = composeRule.activity.findViewById<View>(android.R.id.content)
-        Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also {
-            view.draw(Canvas(it))
-        }
+    private fun normalizeSpaces(text: String) = text.replace('\u00A0', ' ').replace('\u202F', ' ')
+
+    private fun description() = composeRule.onNodeWithTag("life_calendar_cells").fetchSemanticsNode()
+        .config[SemanticsProperties.ContentDescription].single()
+
+    private fun assertGeometry(viewport: Int, age: Int) {
+        val screen = composeRule.onNodeWithTag("life_calendar").getUnclippedBoundsInRoot()
+        val grid = composeRule.onNodeWithTag("life_calendar_cells").getUnclippedBoundsInRoot()
+        assertEquals(viewport.dp, screen.right - screen.left)
+        assertEquals(130.dp, grid.right - grid.left)
+        assertEquals((age * 5).dp, grid.bottom - grid.top)
+        assertEquals((screen.left.value + screen.right.value) / 2, (grid.left.value + grid.right.value) / 2, 0.5f)
     }
 
-    private fun assertGridPixels(age: Int, bounds: Rect) {
-        val image = capture()
+    private fun assertFitsViewport() {
+        val screen = composeRule.onNodeWithTag("life_calendar")
+        val legend = composeRule.onNodeWithTag("life_calendar_legend")
+        assertTrue(legend.getUnclippedBoundsInRoot().bottom <= screen.getUnclippedBoundsInRoot().bottom)
+        assertEquals(0f, screen.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].maxValue(), 0f)
+    }
+
+    private fun assertMarkersDoNotOverlap() {
+        val today = composeRule.onNodeWithTag("life_calendar_today_marker").getUnclippedBoundsInRoot()
+        val fire = composeRule.onNodeWithTag("life_calendar_fire_marker").getUnclippedBoundsInRoot()
+        assertTrue(today.bottom <= fire.top)
+        assertTrue((fire.top + fire.bottom - today.top - today.bottom) / 2 >= 20.dp)
+    }
+
+    private data class Palette(val lived: Long, val waiting: Long, val fire: Long, val today: Long, val panel: Long)
+
+    private fun assertGridPixels(model: LifeCalendarResult.Available, colors: Palette) {
+        val node = composeRule.onNodeWithTag("life_calendar_cells").fetchSemanticsNode()
+        val bounds = node.boundsInRoot
+        assertEquals(Rect(bounds.left, bounds.top, bounds.left + 130, bounds.top + model.horizonYears * 5), bounds)
+        val image = composeRule.runOnIdle {
+            val view = composeRule.activity.findViewById<View>(android.R.id.content)
+            Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+        }
         try {
-            val lived = 0xFF426989.toInt()
-            val waiting = 0xFFAD721D.toInt()
-            val fire = 0xFF007A56.toInt()
-            val top = bounds.top.toInt()
             val left = bounds.left.toInt()
-            val right = bounds.right.toInt()
-            val rowHeight = bounds.height / age
-            val columnWidth = bounds.width / 24
-            val firstRow = (bounds.top + rowHeight / 2).toInt()
-            val row = (left until right).map { image.getPixel(it, firstRow) == lived }
-            assertEquals("Visible columns at age $age", 24, countRuns(row))
-            val firstColumn = (bounds.left + columnWidth / 2).toInt()
-            val gridColors = setOf(lived, waiting, fire)
-            val column = (top until bounds.bottom.toInt()).map { image.getPixel(firstColumn, it) in gridColors }
-            assertEquals("Visible rows at age $age", age, countRuns(column))
-            if (age == 80) {
-                assertEquals(waiting, image.getPixel(firstColumn, (top + 52.5 * rowHeight).toInt()))
-                // 25 August is inside the 16th cell of the 50th year.
-                val splitRow = (top + 49.5 * rowHeight).toInt()
-                assertEquals(lived, image.getPixel((left + 15.25 * columnWidth).toInt(), splitRow))
-                assertEquals(waiting, image.getPixel((left + 15.70 * columnWidth).toInt(), splitRow))
+            val top = bounds.top.toInt()
+            val boundary = requireNotNull(model.fireBoundaryCell)
+            val actual = IntArray(130 * model.horizonYears * 5)
+            image.getPixels(actual, 0, 130, left, top, 130, model.horizonYears * 5)
+            val expected = IntArray(actual.size) { offset ->
+                val x = offset % 130
+                val y = offset / 130
+                val index = y / 5 * 26 + x / 5
+                when {
+                    x % 5 == 4 || y % 5 == 4 -> colors.panel
+                    index == model.todayCell -> colors.today
+                    index < model.todayCell -> colors.lived
+                    index < boundary -> colors.waiting
+                    else -> colors.fire
+                }.toInt()
             }
-            assertEquals(fire, image.getPixel(firstColumn, (top + (age - 0.5) * rowHeight).toInt()))
+            assertArrayEquals("Squares, gaps and zone colors", expected, actual)
+            assertEquals(16, actual.count { it == colors.today.toInt() })
         } finally {
             image.recycle()
         }
     }
-
-    private fun countRuns(pixels: List<Boolean>): Int =
-        pixels.indices.count { pixels[it] && (it == 0 || !pixels[it - 1]) }
 }
