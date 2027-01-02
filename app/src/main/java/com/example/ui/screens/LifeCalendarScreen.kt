@@ -52,8 +52,8 @@ import kotlin.math.abs
 import kotlin.math.roundToInt
 
 private val PanelShape = RoundedCornerShape(16.dp)
-private val CellStep = 5.dp
-private val CellSize = 4.dp
+private val CellStep = 6.4.dp
+private val CellSize = 5.4.dp
 private val GridWidth = CellStep * LIFE_CALENDAR_COLUMNS
 private val MarkerStyle = TextStyle(
     fontSize = 11.sp, // typography-size-exception: marker size is fixed by the life calendar specification
@@ -66,7 +66,7 @@ private class CalendarColors(dark: Boolean) {
     val panel = if (dark) Color(0xFF1C2329) else Color.White
     val text = if (dark) Color(0xFFE8EEF2) else Color(0xFF1B2430)
     val secondary = if (dark) Color(0xFF9AA8B4) else Color(0xFF55606A)
-    val lived = if (dark) Color(0xFF5E7183) else Color(0xFF8596A8)
+    val lived = if (dark) Color(0xFF5E7183) else Color(0xFF436989)
     val waiting = if (dark) Color(0xFFE08A2E) else Color(0xFFC2620A)
     val fire = if (dark) Color(0xFF5FD4B4) else Color(0xFF0B6B57)
     val neutral = if (dark) Color(0xFF9AA8B4) else Color(0xFF6F7775)
