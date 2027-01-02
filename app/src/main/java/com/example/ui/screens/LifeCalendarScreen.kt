@@ -205,7 +205,7 @@ private fun LifeCalendarContent(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Surface(Modifier.fillMaxWidth(), shape = PanelShape, color = colors.panel) {
-            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (simulationBadge != null) {
                     Surface(
                         shape = RoundedCornerShape(8.dp),
