@@ -365,7 +365,7 @@ val StringsDe: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Finanzielle Freiheitsquote (CFS)"
     override val metricCfsFormula: String = "(Reinvermögen inklusive Immobilien / Jahresausgaben)"
-    override val metricCfsIntro: String = "Das Nettovermögen umfasst alle Vermögenswerte einschließlich Immobilien abzüglich aller Schulden. Bei positiven Ausgaben zeigt der CFS, wie viele Jahresausgaben die Differenz aus allen Vermögenswerten und Schulden deckt. Ob das Leben von Kapitalerträgen möglich ist, wird im FIRE-Tab beurteilt."
+    override val metricCfsIntro: String = "Der CFS zeigt, für wie viele Jahre Grundausgaben Ihr Reinvermögen ausreicht. Er wird berechnet als Reinvermögen (Wert aller Vermögenswerte einschließlich Immobilien abzüglich aller Schulden) geteilt durch die Jahresausgaben."
 
     override val metricRealReturnTitle: String = "Reale Kapitalrendite, %"
     override val metricRealReturnFormula: String = "(1 + Nominale Rendite) / (1 + Inflation) - 1"

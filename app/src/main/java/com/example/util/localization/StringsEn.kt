@@ -365,7 +365,7 @@ val StringsEn: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Financial Freedom Ratio (CFS)"
     override val metricCfsFormula: String = "(Net capital, including property / Annual expenses)"
-    override val metricCfsIntro: String = "Net worth is all assets, including property, minus all debts. When expenses are positive, CFS shows how many years of expenses the difference between all assets and debts can cover. Readiness to live on capital income is assessed on the FIRE tab."
+    override val metricCfsIntro: String = "CFS shows how many years of basic expenses your net worth can cover. It is calculated as net worth (the value of all assets, including property, minus all debts) divided by annual expenses."
 
     override val metricRealReturnTitle: String = "Real Return on Capital, %"
     override val metricRealReturnFormula: String = "(1 + Nominal Return) / (1 + Inflation) - 1"

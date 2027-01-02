@@ -365,7 +365,7 @@ val StringsEs: AppStrings = object : AppStrings {
 
     override val metricCfsTitle: String = "Tasa de libertad financiera (CFS)"
     override val metricCfsFormula: String = "(Patrimonio neto incluidos inmuebles / Gastos anuales)"
-    override val metricCfsIntro: String = "El patrimonio neto comprende todos los activos, incluidos los inmuebles, menos todas las deudas. Cuando los gastos son positivos, el CFS indica cuántos años de gastos puede cubrir la diferencia entre todos los activos y las deudas. La posibilidad de vivir de los ingresos del capital se evalúa en la pestaña FIRE."
+    override val metricCfsIntro: String = "El CFS indica cuántos años de gastos básicos puede cubrir tu patrimonio neto. Se calcula como el patrimonio neto (el valor de todos los activos, incluidos los inmuebles, menos todas las deudas) dividido entre los gastos anuales."
 
     override val metricRealReturnTitle: String = "Rentabilidad real del capital, %"
     override val metricRealReturnFormula: String = "(1 + Rentabilidad nominal) / (1 + Inflación) - 1"

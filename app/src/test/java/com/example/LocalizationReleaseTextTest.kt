@@ -160,7 +160,15 @@ class LocalizationReleaseTextTest {
     }
 
     @Test
-    fun cfsMetricIntroOmitsRangeListAndStageDescriptionsKeepTheirBounds() {
+    fun cfsMetricIntroIsShortAndStageDescriptionsKeepTheirBounds() {
+        val shortIntros = mapOf(
+            AppLanguage.RU to "КФС показывает, на сколько лет базовых расходов хватит вашего чистого капитала. Рассчитывается как отношение чистого капитала (стоимости всех активов, включая недвижимость, за вычетом всех долгов) к годовым расходам.",
+            AppLanguage.EN to "CFS shows how many years of basic expenses your net worth can cover. It is calculated as net worth (the value of all assets, including property, minus all debts) divided by annual expenses.",
+            AppLanguage.DE to "Der CFS zeigt, für wie viele Jahre Grundausgaben Ihr Reinvermögen ausreicht. Er wird berechnet als Reinvermögen (Wert aller Vermögenswerte einschließlich Immobilien abzüglich aller Schulden) geteilt durch die Jahresausgaben.",
+            AppLanguage.FR to "Le CFS indique combien d’années de dépenses de base votre patrimoine net peut couvrir. Il est calculé comme le patrimoine net (la valeur de tous les actifs, immobilier compris, moins toutes les dettes) divisé par les dépenses annuelles.",
+            AppLanguage.IT to "Il CFS indica per quanti anni di spese di base basta il tuo patrimonio netto. Si calcola come il patrimonio netto (il valore di tutti i beni, immobili inclusi, meno tutti i debiti) diviso per le spese annue.",
+            AppLanguage.ES to "El CFS indica cuántos años de gastos básicos puede cubrir tu patrimonio neto. Se calcula como el patrimonio neto (el valor de todos los activos, incluidos los inmuebles, menos todas las deudas) dividido entre los gastos anuales."
+        )
         val conjunctions = mapOf(
             AppLanguage.RU to "и", AppLanguage.EN to "and", AppLanguage.DE to "und",
             AppLanguage.FR to "et", AppLanguage.IT to "e", AppLanguage.ES to "y"
@@ -193,9 +201,10 @@ class LocalizationReleaseTextTest {
             val stages = (listOf(limits.first() - 1.0) + limits).map { ratio ->
                 FinanceCalculator.getCfsStageDescription(ratio, lang)
             }
+            assertEquals("$lang short CFS intro", shortIntros.getValue(lang), description)
             assertFalse("$lang: $description", description.lines().any { it.startsWith("• ") })
+            assertFalse("$lang: $description", description.contains("FIRE"))
             assertEquals("$lang stage descriptions", intervals, stages.map { it.substringBefore(" — ") })
-            assertTrue("$lang: $description", description.contains("FIRE"))
             assertEquals("$lang highest range", "${intervals.last()} — ${expensesAtTop.getValue(lang)}", stages.last())
             if (lang == AppLanguage.RU) {
                 assertEquals(
