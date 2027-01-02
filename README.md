@@ -16,7 +16,7 @@
 - Signing certificate SHA-256: `D6:7A:62:A2:33:C2:66:62:26:99:25:95:5C:65:34:64:82:0B:F1:21:E1:55:CA:82:73:59:C3:B9:9D:9B:66:09`. See [SIGNING_CERTIFICATE.txt](https://github.com/volmir/personal-finance/releases/latest/download/SIGNING_CERTIFICATE.txt) for certificate details. Each release also includes `SHA256SUMS.txt` for checking the downloaded APK.
 - The app works offline and does not request the internet permission.
 
-This source tree contains **1.0.5 / versionCode 6**. See the [release notes](./docs/release-notes-1.0.5.md) and the [GitHub Releases page](https://github.com/volmir/personal-finance/releases) for signed versions.
+This source tree contains **1.0.6 / versionCode 7**. See the [release notes](./docs/release-notes-1.0.6.md) and the [GitHub Releases page](https://github.com/volmir/personal-finance/releases) for signed versions.
 
 ---
 
@@ -73,7 +73,7 @@ Cash flow and savings rate at or below zero are negative indicators. A zero net 
 
 ### 3. Scores & Auditor Opinion
 
-The assessment below is implemented in **1.0.4** and unchanged in **1.0.5**. Releases through **v1.0.3** use the earlier scoring method. The underlying metric formulas above still apply.
+The assessment below is implemented in **1.0.4** and unchanged in **1.0.6**. Releases through **v1.0.3** use the earlier scoring method. The underlying metric formulas above still apply.
 
 - **Financial health score.** Nine audit indicators use a 0–10 scale. Eight contribute to the total in four groups: budget (25%), reserve (25%), debt (15%), and capital (35%). Real return is shown separately as a forecast assumption.
 - **Availability and coverage.** Each group averages its available components by weight. If a group is unavailable, the total is normalized over the remaining groups. Coverage is the sum of the original weights of available components. The total requires at least 75% coverage. The app checks for zero income, expenses, assets and liabilities together first, then for a lack of scorable groups, then for coverage below 75%. The minimum is a product rule without scientific validation. Partial and full assessments are comparable only as a rough guide.
@@ -221,14 +221,14 @@ Distribution uses signed GitHub Releases:
 - 📦 **[GitHub Releases](https://github.com/volmir/personal-finance/releases):** Signed APKs, APK checksums, and public signing certificate information.
 - 🤖 **[F-Droid Inclusion Guide](./FDROID_SETUP.md):** Prepare and test the build recipe in advance. Local records describe a six-month public development requirement and the closure of MR !56526 under the earlier three-month rule. F-Droid maintainers decide eligibility and any exception. No submission date is confirmed. The live policy, MR status and any subsequent decision were not checked.
 - 🚀 **Manual release.** Build and sign with the existing release key, verify the APK and prepare its checksum and certificate information before publishing with explicit author approval. See the [release procedure](./FDROID_SETUP.md).
-- 📁 **Fastlane metadata.** [fastlane/metadata/android](./fastlane/metadata/android) contains store titles and descriptions in `ru-RU`, `en-US`, `de-DE`, `es-ES`, `fr-FR`, and `it-IT`. Release notes use `changelogs/<versionCode>.txt`, with `changelogs/6.txt` for 1.0.5 and `changelogs/5.txt` for 1.0.4. Screenshots are in each locale’s `images/phoneScreenshots/` directory.
+- 📁 **Fastlane metadata.** [fastlane/metadata/android](./fastlane/metadata/android) contains store titles and descriptions in `ru-RU`, `en-US`, `de-DE`, `es-ES`, `fr-FR`, and `it-IT`. Release notes use `changelogs/<versionCode>.txt`, with `changelogs/7.txt` for 1.0.6 and `changelogs/6.txt` for 1.0.5. Screenshots are in each locale’s `images/phoneScreenshots/` directory.
 - 📄 **OSI-Approved License:** [MIT License](./LICENSE) in the project root.
 
 For `v1.0.1`, `fdroid lint` and a local build in the official F-Droid buildserver container passed; the Binaries check verified reproducibility against the published signed APK. For `v1.0`, a local rebuild in the official F-Droid buildserver container passed comparison with the published APK using `apksigcopier`. For `v1.0.2`, the recipe entry was added after publication, the official F-Droid container build passed, and the published APK was verified against both the container build and an independent rebuild from the tag with `apksigcopier`. The [F-Droid guide](./FDROID_SETUP.md) records the verification and recipe for retaining the developer's signature.
 
 The development snapshot recorded on 2026-11-06 built with SDK 36.1 in the official F-Droid container. This is a local compatibility check, not a build on F-Droid's production infrastructure or proof that the next signed release is reproducible. `lintRelease` completed with 0 errors and 38 warnings; see the [verification report](./docs/release-readiness-1.0.1.md).
 
-The 1.0.5 store materials include 30 screenshots at 1080×2400, covering four main tabs and an active simulation in each of the six languages. The generator captures the Compose interface in the light theme on Robolectric. With the fixed calculation date 2026-11-02, the first-launch example shows a total score of 6.2 out of 10 and a liquid reserve of $15,000 covering 3.12 months of expenses. Run with JDK 21 and the Android SDK:
+The 1.0.6 store materials include 30 screenshots at 1080×2400, covering four main tabs and an active simulation in each of the six languages. The generator captures the Compose interface in the light theme on Robolectric. With the fixed calculation date 2026-11-02, the first-launch example shows a total score of 6.2 out of 10 and a liquid reserve of $15,000 covering 3.12 months of expenses. Run with JDK 21 and the Android SDK:
 
 ```bash
 GENERATE_STORE_SCREENSHOTS=1 bash ./gradlew testDebugUnitTest --tests com.example.StoreScreenshotsTest --rerun-tasks

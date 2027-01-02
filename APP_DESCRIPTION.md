@@ -2,7 +2,7 @@
 
 **Personal Finance & FIRE Audit** is an Android app for manually recording a monthly budget and balance sheet, calculating financial indicators, and modeling a FIRE (Financial Independence, Retire Early) scenario. It is a calculator and educational tool, with no connection to banks.
 
-This document describes **1.0.5 / versionCode 6**. The [release notes](docs/release-notes-1.0.5.md) summarize the changes since 1.0.4.
+This document describes **1.0.6 / versionCode 7**. The [release notes](docs/release-notes-1.0.6.md) summarize the changes since 1.0.5.
 
 ## App Screens
 
